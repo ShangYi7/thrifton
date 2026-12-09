@@ -5,3 +5,16 @@ node_modules/
 __pycache__/
 .venv/
 *.db
+*.db-shm
+*.db-wal
+graft/
+.tools/
+.taste-skill/
+.next/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tsbuildinfo
+backend/models/
+backend/data/
+artifacts/

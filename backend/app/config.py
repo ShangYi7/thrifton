@@ -1,0 +1,67 @@
+"""後端設定：全部從環境變數讀取（營運方決定，不開放給終端使用者）。"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """ThriftOn 後端設定。
+
+    API key 只從 `CLOTHSY_API_KEY` 環境變數讀進來，用 SecretStr 包住避免被 log 或 repr 印出。
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Clothsy 試穿 API
+    clothsy_mode: Literal["mock", "live"] = "mock"
+    clothsy_api_key: SecretStr | None = None
+    clothsy_base_url: str = "https://api.clothsyai.fabricvton.com/api/v1"
+    # mock 模式要模擬的情境，見 app.clothsy.mock.MockScenario
+    clothsy_mock_scenario: str = "success"
+    # 官方 sync 端點最多等 ~55 秒，client timeout 要更長
+    clothsy_timeout_seconds: float = Field(default=75.0, ge=1)
+    clothsy_poll_interval_seconds: float = Field(default=2.5, gt=0)
+    clothsy_max_wait_seconds: float = Field(default=180.0, gt=0)
+    clothsy_max_retries: int = Field(default=4, ge=0, le=10)
+
+    # 額度保護（每隊只有 100 次，評審試玩另外限制每個 session）
+    quota_total: int = Field(default=30, ge=0)
+    quota_per_session: int = Field(default=3, ge=0)
+
+    # 儲存
+    db_path: str = "data/thrifton.db"
+    # 試穿結果含有使用者的樣貌，依隱私承諾 24 小時內刪除
+    cache_ttl_hours: float = Field(default=24.0, gt=0)
+
+    # 上傳限制（防止吃爆記憶體）
+    max_upload_mb: float = Field(default=15.0, gt=0, le=50)
+
+    # 去背引擎：rembg（正式）或 threshold（純色背景的開發／測試用替代品，不需下載模型）
+    garment_remover: Literal["rembg", "threshold"] = "rembg"
+    # MediaPipe Pose Landmarker 模型檔路徑（.task）
+    pose_model_path: str = "models/pose_landmarker_lite.task"
+
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    # 本機 http 開發時關掉 Secure cookie；正式環境一定要 true
+    session_cookie_secure: bool = False
+
+    @model_validator(mode="after")
+    def _require_key_in_live_mode(self) -> Settings:
+        if self.clothsy_mode == "live" and not self.clothsy_api_key:
+            raise ValueError("CLOTHSY_MODE=live requires CLOTHSY_API_KEY to be set")
+        return self
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return int(self.max_upload_mb * 1024 * 1024)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """讀取並快取設定（整個 process 只建一次）。"""
+    return Settings()

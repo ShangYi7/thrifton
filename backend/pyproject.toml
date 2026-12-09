@@ -1,0 +1,34 @@
+[project]
+name = "thrifton-backend"
+version = "0.1.0"
+description = "ThriftOn: garment photo cleanup, pre-submit quality checks and Clothsy try-on proxy"
+requires-python = ">=3.11,<3.13"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# RUF001-003：中文註解與英文 UI 文案中的全形標點是刻意的
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI 的 File() / Form() 預設值是官方寫法
+extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["\\.venv"]
+
+[[tool.mypy.overrides]]
+module = ["rembg", "rembg.*", "mediapipe", "mediapipe.*", "cv2", "cv2.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

@@ -1,0 +1,62 @@
+# Changelog
+
+## 更新日期：2026-12-09
+
+### 商品照片整理與本機 mock 骨架（0.1.0）
+
+- **現象／功能目標**：賣家需要把背景雜亂的二手衣照片整理為白底商品照，並在送出試穿前取得重拍建議；原工作區僅有未提交的後端草稿。
+- **技術細節**：沿用 FastAPI 草稿，修正遮罩縮放型別、50 MP 解碼限制、空前景報告缺欄位、缺腳照被允許送出，以及試穿端點未整理／檢查衣服的問題。回應模型移入 `schema.py`，額度讀取經過 service。
+- **技術細節**：完成 rembg/u2net 去背、連通區域裁切、白底、長邊上限與 JPEG 壓縮；MediaPipe 使用 Pose Landmarker。保留 Clothsy mock／live 公開介面、上傳與非同步輪詢、穩定 Idempotency-Key、429／所有 5xx 退避重試與 422 重拍訊息，mock 成功圖改為純合成佔位圖，不保留上傳原圖。
+- **資料庫**：SQLite `tryon_cache` 保存輸入 hash 與結果，`quota_usage` 保存 session／總額度保留與使用狀態，失敗退還本機額度，同程序同輸入以鎖協調。
+- **UI／前端**：Next.js／TypeScript 賣家頁新增選檔、原圖／整理後對照、品質報告、下載、載入／錯誤／空背景狀態；切換照片取消舊請求，失敗保留原圖，繁中介面集中在訊息表，品質建議依規格維持英文。
+- **設定**：提供兩份 `.env.example`，後端預設 mock；忽略 `graft/`、模型、資料庫、環境與建置產物，固定前端及已驗證後端依賴。
+- **文件／驗證**：補齊安裝、啟動、合成圖片、第三方授權及驗證紀錄。pytest 76 項通過，ruff、mypy、前端 typecheck／lint／正式 build 通過；真實本機 rembg 與 MediaPipe 負例已執行，瀏覽器以合成圖片確認成功、重拍與失敗情境。
+- **界線**：未呼叫真實 Clothsy、使用真人照片、push、部署或投稿；live 對帳、共用限流、跨程序協調與嚴格 24 小時清理仍待後續完成，詳見 README。
+- **修改檔案**：
+  - `.env.example`
+  - `.gitignore`
+  - `backend/app/__init__.py`
+  - `backend/app/clothsy/__init__.py`
+  - `backend/app/clothsy/base.py`
+  - `backend/app/clothsy/live.py`
+  - `backend/app/clothsy/mock.py`
+  - `backend/app/config.py`
+  - `backend/app/imaging/__init__.py`
+  - `backend/app/imaging/background.py`
+  - `backend/app/imaging/io.py`
+  - `backend/app/imaging/person.py`
+  - `backend/app/imaging/pipeline.py`
+  - `backend/app/imaging/quality.py`
+  - `backend/app/main.py`
+  - `backend/app/schema.py`
+  - `backend/app/storage.py`
+  - `backend/app/tryon_service.py`
+  - `backend/pyproject.toml`
+  - `backend/requirements.txt`
+  - `backend/requirements-dev.txt`
+  - `backend/requirements-lock.txt`
+  - `backend/scripts/download_models.py`
+  - `backend/scripts/make_demo.py`
+  - `backend/tests/__init__.py`
+  - `backend/tests/conftest.py`
+  - `backend/tests/test_api.py`
+  - `backend/tests/test_garment_pipeline.py`
+  - `backend/tests/test_live_client.py`
+  - `backend/tests/test_person_check.py`
+  - `backend/tests/test_storage.py`
+  - `backend/tests/test_tryon_service.py`
+  - `CHANGELOG.md`
+  - `docs/verification.md`
+  - `frontend/.env.example`
+  - `frontend/app/globals.css`
+  - `frontend/app/layout.tsx`
+  - `frontend/app/page.tsx`
+  - `frontend/eslint.config.mjs`
+  - `frontend/lib/garment.ts`
+  - `frontend/lib/messages.ts`
+  - `frontend/next.config.ts`
+  - `frontend/next-env.d.ts`
+  - `frontend/package.json`
+  - `frontend/package-lock.json`
+  - `frontend/tsconfig.json`
+  - `README.md`
