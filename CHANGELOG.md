@@ -2,6 +2,68 @@
 
 ## 更新日期：2026-12-09
 
+### 買家可瀏覽刊登、試穿與比較兩版商品照片（0.2.0）
+
+- **現象／功能目標**：原本只能下載整理照片；現在賣家可填標題、尺寸與價格刊登，買家可瀏覽商品並比較原圖／整理圖的 mock 試穿。
+- **資料庫**：新增 SQLite `listings`，保存刊登 session、120 字內 title、尺寸、美元分價格、兩版 JPEG 與時間；刊登重做品質檢查，刪除權限在 service 驗證。title 原樣送入 Clothsy，兩版輸入分開快取與冪等 key。
+- **試穿／比較**：人物同意與成年確認在品質檢查與試穿再次檢查；共用單次／比較上傳流程，顯示即時秒數、生成延遲與快取標記。422、額度耗盡、限流、生成失敗與空清單／載入失敗／商品移除各自顯示英文提示，失敗保留照片並可重新品質檢查。mock 原圖以內容 hash 套用 75% 額外拒絕規則，live client 不使用該規則。
+- **保存／設定**：`CACHE_TTL_HOURS` 最多 24 小時，新增 `CLEANUP_INTERVAL_SECONDS`；啟動與無流量背景排程提前清理試穿結果，使用 SQLite secure_delete／WAL checkpoint。人物原圖不寫入應用資料表，頁面到期或撤回同意清除人物照片；停機、備份與上游界線寫入 README。
+- **UI／翻譯**：新增英文選物首頁、商品頁、`/sell` 與 `/compare`，使用奶油白、墨綠、襯線標題；商品卡與詳情共用照片切換，單次與比較共用試穿元件。保留 390px／桌機版面、原生語意控制、同意鎖定、固定照片比例與狀態空間，補上圖示與跳至內容連結裁切。
+- **素材／授權**：自行以 Pillow／固定紋理生成三件衣服與合成人偶；明確執行腳本才填入 demo，商品種子不含人物，README 標示程式來源與 CC0 1.0。
+- **驗證**：pytest 98 項通過，ruff、mypy、前端 typecheck／lint／build 通過；1440／390px 以真實本機瀏覽器完成照片整理、刊登、同意、品質檢查、試穿與比較，保存 11 張截圖。前端錯誤／空資料 fixture 與後端測試分開記錄，沒有真實 Clothsy 或真人驗收。
+- **版本／界線**：新增買家產品能力，前後端升至 0.2.0；僅本機提交，無 push、部署或真實 API 額度。完整證據見 `docs/phase2-verification.md`。
+- **修改檔案**：
+  - `.env.example`
+  - `.gitignore`
+  - `CHANGELOG.md`
+  - `README.md`
+  - `backend/app/clothsy/base.py`
+  - `backend/app/clothsy/mock.py`
+  - `backend/app/config.py`
+  - `backend/app/demo.py`
+  - `backend/app/listings.py`
+  - `backend/app/main.py`
+  - `backend/app/retention.py`
+  - `backend/app/storage.py`
+  - `backend/app/tryon_service.py`
+  - `backend/pyproject.toml`
+  - `backend/scripts/seed_demo.py`
+  - `backend/tests/test_api.py`
+  - `backend/tests/test_buyer_flow.py`
+  - `docs/phase2-design.md`
+  - `docs/phase2-verification.md`
+  - `docs/screenshots/desktop-collection.png`
+  - `docs/screenshots/desktop-compare.png`
+  - `docs/screenshots/desktop-seller-published.png`
+  - `docs/screenshots/desktop-tryon.png`
+  - `docs/screenshots/mobile-collection.png`
+  - `docs/screenshots/mobile-compare.png`
+  - `docs/screenshots/mobile-empty.png`
+  - `docs/screenshots/mobile-listing-removed.png`
+  - `docs/screenshots/mobile-load-failed.png`
+  - `docs/screenshots/mobile-seller-published.png`
+  - `docs/screenshots/mobile-tryon.png`
+  - `frontend/app/compare/page.tsx`
+  - `frontend/app/globals.css`
+  - `frontend/app/icon.svg`
+  - `frontend/app/layout.tsx`
+  - `frontend/app/page.tsx`
+  - `frontend/app/products/[id]/page.tsx`
+  - `frontend/app/sell/page.tsx`
+  - `frontend/components/Collection.tsx`
+  - `frontend/components/PhotoSwitch.tsx`
+  - `frontend/components/ProductDetail.tsx`
+  - `frontend/components/TryOnPanel.tsx`
+  - `frontend/lib/api.ts`
+  - `frontend/lib/messages.ts`
+  - `frontend/next.config.ts`
+  - `frontend/package-lock.json`
+  - `frontend/package.json`
+  - `frontend/public/demo/clay-original.jpg`
+  - `frontend/public/demo/forest-original.jpg`
+  - `frontend/public/demo/indigo-original.jpg`
+  - `frontend/public/demo/synthetic-mannequin.jpg`
+
 ### 商品照片整理與本機 mock 骨架（0.1.0）
 
 - **現象／功能目標**：賣家需要把背景雜亂的二手衣照片整理為白底商品照，並在送出試穿前取得重拍建議；原工作區僅有未提交的後端草稿。

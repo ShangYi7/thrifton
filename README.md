@@ -1,6 +1,6 @@
 # ThriftOn
 
-HackTheFashion Global'26 的二手衣照片整理原型。本輪提供賣家上傳、去背、裁切、白底商品照與品質報告。試穿服務預設為 **mock**，不需要 API key，不消耗 Clothsy 額度。
+HackTheFashion Global'26 的二手衣照片整理與買家試穿原型。第二階段提供英文賣家刊登、SQLite 商品圖庫、商品頁、mock 試穿與 `/compare` 前後比較。試穿服務預設為 **mock**，不需要 API key，不消耗 Clothsy 額度；成功圖是合成佔位圖，不是真實虛擬試穿。
 
 ## 安裝與啟動
 
@@ -32,7 +32,31 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-開啟 <http://127.0.0.1:3000>。前端以同源 `/api/garment/clean` 代理到後端，`BACKEND_URL` 只由 Next.js 伺服器讀取；前端沒有 Clothsy key。正式建置可用 `npm run build`、`npm run start`。
+開啟 <http://127.0.0.1:3000>。前端以同源 `/api/*` 代理到後端，`BACKEND_URL` 只由 Next.js 伺服器讀取；前端沒有 Clothsy key。正式建置可用 `npm run build`、`npm run start`。
+
+## 第二階段示範
+
+在 `backend/` 明確執行以下指令建立三件合成衣服刊登；應用啟動不會自動填入資料，空資料庫會顯示獨立空狀態。重跑會依標題略過已存在的三件示範商品，不覆蓋其他刊登：
+
+```powershell
+$env:CLOTHSY_MODE = 'mock'
+.\.venv\Scripts\python.exe -m scripts.seed_demo
+```
+
+1. `/sell` 選取 `frontend/public/demo/forest-original.jpg`，按 **Clean up photo**；通過品質檢查後填標題、尺寸、美元價格並按 **Publish listing**。
+2. `/` 的商品卡與 `/products/[id]` 均可切換 **Original / Cleaned**，刊登與兩版衣服圖存進 `DB_PATH` 的 SQLite。原圖會移除 EXIF、校正方向並轉為符合上傳限制的 JPEG，保留原背景；不保留含位置資訊的檔案原始位元組。
+3. 商品頁按 **Try it on me**，勾選圖片處理同意與成年確認，再上傳人物照，或按 **Use synthetic mannequin**。先顯示品質報告，再送試穿；進度為等待狀態及真實經過秒數，不捏造完成百分比。
+4. `/compare` 選同一件商品，執行原圖／整理圖兩次試穿，分別顯示成功、失敗與生成延遲；快取會標記，單次試穿同時顯示本次請求耗時。比較最多消耗兩次本機額度，失敗退還。
+
+mock 對原圖使用內容 hash 決定的 **75% 額外拒絕規則**，整理圖沒有額外拒絕規則；重試相同原圖不會重新抽籤。這是可重現的示範規則，不是模型準確率或實驗發現。live client 不套用這條規則，沿用相同的兩版圖片與結果／延遲欄位即可取得真實結果。本輪沒有啟用 live。
+
+人物品質仍使用 MediaPipe；只有完全符合程式產生圖像內容的合成人偶，在 mock 模式使用固定 pose 以便不使用真人完成示範。其他照片不會繞過模型。缺少 pose 模型會顯示服務不可用，不能靜默放行。後端在品質檢查與試穿端點都驗證兩項同意。
+
+刊登刪除僅允許原刊登 session，cookie 遺失將無法管理舊刊登。這是本機匿名 session 原型，沒有帳號登入或付款能力，不適合公開營運。
+
+### Demo 圖片來源與授權
+
+`frontend/public/demo/` 的三張衣服照片與 `synthetic-mannequin.jpg` 全由 [app/demo.py](backend/app/demo.py) 使用 Pillow／固定種子的 NumPy 紋理自行繪製，透過 [seed_demo.py](backend/scripts/seed_demo.py) 輸出，沒有真人、網路抓圖、品牌素材或第三方照片。這些合成示範圖片以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，無須標示攝影者；合成人偶只供選填 mock 流程，商品種子圖庫中只有衣服。
 
 ## 合成示範圖片
 
@@ -43,7 +67,7 @@ cd backend
 .\.venv\Scripts\python.exe -m scripts.make_demo
 ```
 
-在賣家頁選擇 `artifacts/synthetic-shirt.jpg`，按「整理照片」，查看前後對照、五項品質檢查與下載連結。多件衣服與空背景會顯示重拍提示；失敗時保留已選照片，可以直接重試。
+在 `/sell` 選擇 `artifacts/synthetic-shirt.jpg`，按 **Clean up photo**，查看前後對照、五項品質檢查與下載連結。多件衣服與空背景會顯示重拍提示；失敗時保留已選照片，可以直接重試。
 
 ## API 與品質檢查
 
@@ -51,7 +75,15 @@ cd backend
 | --- | --- |
 | `GET /health` | 狀態與 `clothsy_mode` |
 | `POST /garment/clean` | multipart `file`；JPEG data URL、輸出尺寸／大小、原圖尺寸與品質報告，找不到衣服時 `image=null` |
-| `POST /person/check` | multipart `file`；MediaPipe 檢查人物數與全身關鍵點，另檢查模糊與解析度 |
+| `POST /person/check` | multipart `file`、`consent=true`、`adult_confirmed=true`；檢查人物數、全身關鍵點、模糊與解析度 |
+| `GET /listings` | `offset`、`limit`（最多 48）；商品摘要與總數，無資料回傳空清單 |
+| `POST /listings` | multipart `file`、`title`（1–120 字）、`size`、`price_cents`（正整數）；後端重新整理並保存 |
+| `GET /listings/{id}` | 商品資料，刪除或不存在回傳 404 |
+| `GET /listings/{id}/photo/{original\|cleaned}` | 兩版衣服 JPEG |
+| `DELETE /listings/{id}` | 僅刊登 session 可移除，異站 Origin 拒絕 |
+| `POST /tryon/listing/{id}` | multipart `person`、兩項同意、`variant=original\|cleaned`；title 取自刊登資料 |
+| `POST /compare/{id}` | multipart `person`、兩項同意；兩版獨立結果／錯誤／延遲 |
+| `GET /demo/mannequin` | 只在 mock 提供合成人偶 JPEG |
 | `POST /tryon` | multipart `person`、`garment`、`consent=true`、`adult_confirmed=true`、選填 `title`；先檢查人物並整理衣服，再查快取與使用額度 |
 | `GET /quota` | 總額度與目前 session 使用量 |
 
@@ -65,11 +97,13 @@ cd backend
 
 `CLOTHSY_MODE=mock` 不連 Clothsy。`CLOTHSY_MOCK_SCENARIO` 可設為 `success`、`person_rejected`、`garment_rejected`、`failed`、`rate_limited`、`server_error`、`timeout`。成功結果是標示 MOCK 的幾何佔位圖，沒有真實試穿功能；mock 只保留識別碼與工作狀態，不保存上傳原圖。
 
-SQLite 快取 key 是人物 JPEG、**整理後衣服 JPEG** 與正規化 title 的 SHA-256 組合；Idempotency-Key 由同 key 推導。命中不扣額度，新工作先保留額度，成功標記使用、錯誤退回。同程序同 key 的並行請求只建立一個工作；總數與 session 上限以 `BEGIN IMMEDIATE` 交易保護。
+SQLite 快取 key 是人物 JPEG、**實際選用的衣服 JPEG**、正規化 title 與 `original/cleaned` 輸入版本的 SHA-256 組合；Idempotency-Key 由同 key 推導。兩版即使位元組完全相同也不會互相繞過 mock 比較規則。命中不扣額度，新工作先保留額度，成功標記使用、錯誤退回。同程序同 key 的並行請求只建立一個工作；總數與 session 上限以 `BEGIN IMMEDIATE` 交易保護。
 
-營運方在後端 `.env` 設定 `QUOTA_TOTAL`、`QUOTA_PER_SESSION`、`DB_PATH`、`CACHE_TTL_HOURS`、`MAX_UPLOAD_MB`、`POSE_MODEL_PATH`、`SESSION_COOKIE_SECURE`、`CORS_ORIGINS`。session 使用 HttpOnly／SameSite cookie，跨站 POST 另檢查 Origin。此本機示範沒有登入，清除 cookie 能建立新 session，因此每 session 上限不等於每人上限，總上限才是最後保護。
+營運方在後端 `.env` 設定 `QUOTA_TOTAL`、`QUOTA_PER_SESSION`、`DB_PATH`、`CACHE_TTL_HOURS`（最多 24）、`CLEANUP_INTERVAL_SECONDS`（預設 60，最多 300）、`MAX_UPLOAD_MB`、`POSE_MODEL_PATH`、`SESSION_COOKIE_SECURE`、`CORS_ORIGINS`。session 使用 HttpOnly／SameSite cookie，跨站 POST／DELETE 另檢查 Origin。此本機示範沒有登入，清除 cookie 能建立新 session，因此每 session 上限不等於每人上限，總上限才是最後保護。
 
-原圖只在處理記憶體或上傳暫存存在，不寫入應用資料表。SQLite 只存 hash、額度與試穿結果。快取過期目前在讀取時清除；停機或無請求時不會主動清理，尚未提供嚴格 24 小時刪除保證。**開放真人上傳前需補上持續清理與資料保存政策**，包含 WAL、備份及上游保存範圍。
+人物原圖只在處理記憶體或框架的上傳暫存存在，請求結束由框架關閉，不寫入應用資料表；商品原圖與整理圖則持久保存到刊登移除。SQLite 的試穿快取保存 hash、結果圖／URL 與延遲，額度帳本只含 hash、session 與計數。人物結果在後端啟動時立即清理，背景每 60 秒清除一次，提前一個週期到期，避免正常持續運作時超過 24 小時；`secure_delete=ON` 與 WAL truncate checkpoint 一併清除已刪的內容。即使沒有請求也會清理。瀏覽器人物 session 也會在 24 小時到期或撤回同意時清掉，重新回到背景頁籤時再檢查期限。人物相關回應標記 `Cache-Control: no-store`。
+
+停機、主機休眠、排程故障時程式無法執行刪除，恢復後啟動清理；離線資料庫備份、使用者自行截圖／下載、OS／儲存裝置殘留或 live 上游副本不在本機排程能控制的範圍。**開放真人上傳或 live 前仍需營運方訂定備份、上游保存政策與排程失敗監控。** 此輪只以合成素材驗證。
 
 ## Live 介面與本輪界線
 
@@ -77,7 +111,7 @@ SQLite 快取 key 是人物 JPEG、**整理後衣服 JPEG** 與正規化 title �
 
 live 回應欄位僅以 `httpx.MockTransport` 驗證，尚未對真實服務驗收。逾時後上游工作可能仍在執行，本機退額度不能證明上游已退款。正式啟用前需補工作狀態對帳、12 次／分鐘共用啟動限流、跨程序同 key 協調，並確認上游圖片與冪等期限。請維持單一 uvicorn worker，不能將本機原型直接開放到網際網路。
 
-本輪不包含買家頁、刊登、預先生成試穿圖庫、前後對照實驗、部署及投稿。公開 GitHub、部署或投稿前都需另外取得主人核准。
+本輪已包含買家頁、刊登與 mock 前後比較，不包含真人預先生成試穿圖庫、部署及投稿。公開 GitHub、部署或投稿前都需另外取得主人核准。
 
 ## 驗證
 
@@ -92,7 +126,7 @@ npm run lint
 npm run build
 ```
 
-pytest 使用合成圖片、假的 pose 與 HTTP transport，涵蓋品質、輸出、快取、並發、總額度／session 上限、mock 失敗及 live 介面重試／422 對應，不需模型下載或真實 API。實際執行結果與界線見 [驗證紀錄](docs/verification.md)。
+pytest 使用合成圖片、假的 pose 與 HTTP transport，涵蓋品質、輸出、刊登持久化／權限／刪除／分頁、120 字 title 傳遞、快取、並發、額度、mock 失敗／比較分布、啟動／無請求排程清理，以及 live 介面重試／422 對應，不需模型下載或真實 API。第二階段結果與截圖索引見 [本輪驗證紀錄](docs/phase2-verification.md)，第一階段留在 [歷史驗證紀錄](docs/verification.md)。
 
 ## 第三方授權
 
@@ -103,5 +137,6 @@ pytest 使用合成圖片、假的 pose 與 HTTP transport，涵蓋品質、輸�
 | MediaPipe | Apache-2.0 | [專案與授權](https://github.com/google-ai-edge/mediapipe) |
 | Next.js、React | MIT | [Next.js](https://github.com/vercel/next.js)、[React](https://github.com/facebook/react) |
 | DM Sans 字型 | SIL OFL-1.1 | [字型與授權](https://github.com/google/fonts/tree/main/ofl/dmsans) |
+| Libre Caslon Display 字型 | SIL OFL-1.1 | [字型與授權](https://github.com/google/fonts/tree/main/ofl/librecaslondisplay) |
 
-模型與第三方程式不納入 repo，安裝時依各自授權取得；此表不取代套件內的完整 LICENSE／NOTICE。UI 字型向 Google Fonts 取用 DM Sans，離線時使用系統字型，不影響照片整理。
+模型與第三方程式不納入 repo，安裝時依各自授權取得；此表不取代套件內的完整 LICENSE／NOTICE。UI 字型向 Google Fonts 取用 DM Sans／Libre Caslon Display，離線時使用本機襯線與無襯線字型，不影響照片整理。

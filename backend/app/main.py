@@ -2,21 +2,25 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 import secrets
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 
 from app.clothsy import ClothsyClient, ClothsyError, build_client
 from app.config import Settings, get_settings
+from app.demo import DemoAwareDetector, mannequin_image
 from app.imaging import (
     BackgroundRemover,
     ImageDecodeError,
@@ -29,6 +33,8 @@ from app.imaging import (
     clean_garment,
     prepare_photo_for_upload,
 )
+from app.listings import Listing, ListingFields, ListingRepository, ListingService
+from app.retention import cleanup_loop
 from app.schema import CleanResponse, HealthResponse, ImageSize, QuotaResponse, TryonResponse
 from app.storage import Database, QuotaExceededError, QuotaLedger, TryonCache
 from app.tryon_service import TryonService
@@ -46,6 +52,7 @@ class Services:
     client: ClothsyClient
     quota: QuotaLedger
     tryon: TryonService
+    listings: ListingService
 
 
 # ---------- 工具 ----------
@@ -99,33 +106,46 @@ def create_app(
     db = Database(settings.db_path)
     clothsy = client or build_client(settings)
     quota = QuotaLedger(db, settings.quota_total, settings.quota_per_session)
+    cache = TryonCache(db, settings.cache_ttl_hours * 3600)
+    background_remover = remover or build_remover(settings.garment_remover)
+    detector = person_detector or MediaPipePersonDetector(settings.pose_model_path)
+    if settings.clothsy_mode == "mock" and person_detector is None:
+        detector = DemoAwareDetector(detector)
     services = Services(
         settings=settings,
-        remover=remover or build_remover(settings.garment_remover),
-        person_detector=person_detector or MediaPipePersonDetector(settings.pose_model_path),
+        remover=background_remover,
+        person_detector=detector,
         client=clothsy,
         quota=quota,
         tryon=TryonService(
             clothsy,
-            TryonCache(db, settings.cache_ttl_hours * 3600),
+            cache,
             quota,
             poll_interval=settings.clothsy_poll_interval_seconds,
             max_wait=settings.clothsy_max_wait_seconds,
         ),
+        listings=ListingService(ListingRepository(db), background_remover),
     )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        yield
-        await clothsy.aclose()
+        await run_in_threadpool(cache.purge_expired, settings.cleanup_interval_seconds)
+        cleanup = asyncio.create_task(cleanup_loop(cache, settings.cleanup_interval_seconds))
+        try:
+            yield
+        finally:
+            cleanup.cancel()
+            with suppress(asyncio.CancelledError):
+                await cleanup
+            await clothsy.aclose()
 
-    app = FastAPI(title="ThriftOn API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="ThriftOn API", version="0.2.0", lifespan=lifespan)
     app.state.services = services
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type"],
     )
 
@@ -133,7 +153,7 @@ def create_app(
     async def session_cookie(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         # NOTE: CORS 只限制讀取回應；另外阻擋異站發起寫入，避免瀏覽器代送消耗額度的請求。
         origin = request.headers.get("origin")
-        if request.method == "POST" and origin is not None and origin not in settings.cors_origins:
+        if request.method in {"POST", "DELETE"} and origin is not None and origin not in settings.cors_origins:
             return _error(403, "ORIGIN_NOT_ALLOWED", "This request origin is not allowed.")
         # 伺服器發的隨機 session id，只拿來算「每個 session 的額度」，不綁任何個資
         sid = request.cookies.get(SESSION_COOKIE)
@@ -142,6 +162,9 @@ def create_app(
             sid = secrets.token_urlsafe(24)
         request.state.session_id = sid
         response = await call_next(request)
+        # NOTE: 人物品質報告與結果禁止代理／瀏覽器磁碟快取。
+        if request.url.path.startswith(("/tryon", "/person", "/compare")):
+            response.headers["Cache-Control"] = "no-store"
         if is_new:
             response.set_cookie(
                 SESSION_COOKIE,
@@ -198,10 +221,158 @@ def create_app(
         )
 
     @app.post("/person/check", response_model=QualityReport)
-    async def person_check(request: Request, file: Annotated[UploadFile, File()]) -> QualityReport:
+    async def person_check(
+        request: Request,
+        file: Annotated[UploadFile, File()],
+        consent: Annotated[bool, Form()] = False,
+        adult_confirmed: Annotated[bool, Form()] = False,
+    ) -> QualityReport:
+        if not consent or not adult_confirmed:
+            raise HTTPException(400, "Confirm you are 18 or older and agree to photo processing before uploading.")
         svc = _services(request)
         data = await _read_upload(file, svc.settings.max_upload_bytes)
         return await run_in_threadpool(check_person_photo, data, svc.person_detector)
+
+    def listing_json(listing: Listing, request: Request) -> dict[str, object]:
+        return {
+            "id": listing.id,
+            "title": listing.title,
+            "size": listing.size,
+            "price_cents": listing.price_cents,
+            "created_at": listing.created_at,
+            "original_url": f"/api/listings/{listing.id}/photo/original",
+            "cleaned_url": f"/api/listings/{listing.id}/photo/cleaned",
+            "is_owner": listing.owner == _session_id(request),
+        }
+
+    @app.get("/listings")
+    async def listing_page(
+        request: Request,
+        offset: int = Query(default=0, ge=0),
+        limit: int = Query(default=12, ge=1, le=48),
+    ) -> dict[str, object]:
+        items, total = await run_in_threadpool(_services(request).listings.page, offset, limit)
+        return {"items": [listing_json(item, request) for item in items], "total": total}
+
+    @app.post("/listings", status_code=201)
+    async def publish_listing(
+        request: Request,
+        file: Annotated[UploadFile, File()],
+        title: Annotated[str, Form()],
+        size: Annotated[str, Form()],
+        price_cents: Annotated[int, Form()],
+    ) -> dict[str, object]:
+        try:
+            fields = ListingFields(title=title, size=size, price_cents=price_cents)
+        except ValidationError as exc:
+            raise HTTPException(422, "Use a title of 1–120 characters, a size, and a positive price.") from exc
+        raw = await _read_upload(file, settings.max_upload_bytes)
+        listing = await run_in_threadpool(_services(request).listings.publish, fields, raw, _session_id(request))
+        return listing_json(listing, request)
+
+    @app.get("/listings/{listing_id}")
+    async def listing_detail(listing_id: str, request: Request) -> dict[str, object]:
+        listing = await run_in_threadpool(_services(request).listings.get, listing_id)
+        return listing_json(listing, request)
+
+    @app.delete("/listings/{listing_id}", status_code=204)
+    async def delete_listing(listing_id: str, request: Request) -> Response:
+        await run_in_threadpool(_services(request).listings.delete, listing_id, _session_id(request))
+        return Response(status_code=204)
+
+    @app.get("/listings/{listing_id}/photo/{variant}")
+    async def listing_photo(listing_id: str, variant: Literal["original", "cleaned"], request: Request) -> Response:
+        listing = await run_in_threadpool(_services(request).listings.get, listing_id)
+        return Response(listing.original if variant == "original" else listing.cleaned, media_type="image/jpeg")
+
+    @app.get("/demo/mannequin")
+    async def demo_mannequin() -> Response:
+        if settings.clothsy_mode != "mock":
+            raise HTTPException(404, "Synthetic demo is only available in mock mode.")
+        return Response(mannequin_image(), media_type="image/jpeg")
+
+    async def checked_person(
+        request: Request,
+        person: UploadFile,
+        consent: bool,
+        adult_confirmed: bool,
+    ) -> bytes:
+        if not consent or not adult_confirmed:
+            raise HTTPException(400, "Confirm you are 18 or older and agree to photo processing before uploading.")
+        raw = await _read_upload(person, settings.max_upload_bytes)
+        report = await run_in_threadpool(check_person_photo, raw, _services(request).person_detector)
+        if not report.ok_to_submit:
+            raise HTTPException(422, "Photo check failed. Use one adult, full body in frame, sharp and well lit.")
+        return await run_in_threadpool(prepare_photo_for_upload, raw)
+
+    async def listing_run(
+        request: Request,
+        listing: Listing,
+        person: bytes,
+        variant: Literal["original", "cleaned"],
+    ) -> TryonResponse:
+        svc = _services(request)
+        outcome = await svc.tryon.try_on(
+            session_id=_session_id(request),
+            person_image=person,
+            person_content_type="image/jpeg",
+            garment_image=listing.original if variant == "original" else listing.cleaned,
+            garment_content_type="image/jpeg",
+            title=listing.title,
+            source_variant=variant,
+        )
+        return TryonResponse(
+            job_id=outcome.job_id,
+            result_image=_data_url(outcome.result_image) if outcome.result_image else None,
+            result_url=outcome.result_url,
+            latency_ms=outcome.latency_ms,
+            cached=outcome.cached,
+            quota=_quota_response(svc, _session_id(request)),
+        )
+
+    @app.post("/tryon/listing/{listing_id}", response_model=TryonResponse)
+    async def listing_tryon(
+        listing_id: str,
+        request: Request,
+        person: Annotated[UploadFile, File()],
+        consent: Annotated[bool, Form()] = False,
+        adult_confirmed: Annotated[bool, Form()] = False,
+        variant: Annotated[Literal["original", "cleaned"], Form()] = "cleaned",
+    ) -> TryonResponse:
+        listing = await run_in_threadpool(_services(request).listings.get, listing_id)
+        jpeg = await checked_person(request, person, consent, adult_confirmed)
+        return await listing_run(request, listing, jpeg, variant)
+
+    @app.post("/compare/{listing_id}")
+    async def compare_listing(
+        listing_id: str,
+        request: Request,
+        person: Annotated[UploadFile, File()],
+        consent: Annotated[bool, Form()] = False,
+        adult_confirmed: Annotated[bool, Form()] = False,
+    ) -> dict[str, object]:
+        listing = await run_in_threadpool(_services(request).listings.get, listing_id)
+        jpeg = await checked_person(request, person, consent, adult_confirmed)
+
+        async def side(variant: Literal["original", "cleaned"]) -> dict[str, object]:
+            started = time.monotonic()
+            try:
+                result = await listing_run(request, listing, jpeg, variant)
+                return {"status": "succeeded", "result": result.model_dump(), "latency_ms": result.latency_ms}
+            except (ClothsyError, QuotaExceededError) as exc:
+                return {
+                    "status": "failed",
+                    "result": None,
+                    "latency_ms": round((time.monotonic() - started) * 1000),
+                    "error": {
+                        "code": exc.code if isinstance(exc, ClothsyError) else "QUOTA_EXCEEDED",
+                        "message": exc.user_message,
+                    },
+                }
+
+        original = await side("original")
+        cleaned = await side("cleaned")
+        return {"mode": settings.clothsy_mode, "original": original, "cleaned": cleaned}
 
     @app.get("/quota", response_model=QuotaResponse)
     async def quota_status(request: Request) -> QuotaResponse:

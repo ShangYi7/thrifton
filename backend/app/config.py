@@ -36,7 +36,8 @@ class Settings(BaseSettings):
     # 儲存
     db_path: str = "data/thrifton.db"
     # 試穿結果含有使用者的樣貌，依隱私承諾 24 小時內刪除
-    cache_ttl_hours: float = Field(default=24.0, gt=0)
+    cache_ttl_hours: float = Field(default=24.0, gt=0, le=24)
+    cleanup_interval_seconds: float = Field(default=60.0, ge=0.01, le=300)
 
     # 上傳限制（防止吃爆記憶體）
     max_upload_mb: float = Field(default=15.0, gt=0, le=50)

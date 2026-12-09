@@ -65,6 +65,7 @@ class Database:
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        conn.execute("PRAGMA secure_delete=ON")
         try:
             yield conn
         finally:
@@ -114,11 +115,13 @@ class TryonCache:
                 ),
             )
 
-    def purge_expired(self) -> int:
+    def purge_expired(self, advance_seconds: float = 0) -> int:
         """刪掉超過 TTL 的結果，回傳刪除筆數。"""
-        cutoff = self._clock() - self._ttl
+        cutoff = self._clock() - self._ttl + advance_seconds
         with self._db.connect() as conn:
-            cur = conn.execute("DELETE FROM tryon_cache WHERE created_at < ?", (cutoff,))
+            cur = conn.execute("DELETE FROM tryon_cache WHERE created_at <= ?", (cutoff,))
+            # NOTE: 清掉 WAL 中的已刪結果；不對離線備份或上游副本做無法證實的承諾。
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
             return cur.rowcount
 
 

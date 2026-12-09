@@ -142,7 +142,11 @@ def test_tryon_blocks_bad_person_photo_before_spending(
 
 
 def test_person_check_endpoint(tmp_path: Path, person_photo: bytes) -> None:
-    resp = _app(tmp_path).post("/person/check", files={"file": ("me.jpg", person_photo, "image/jpeg")})
+    resp = _app(tmp_path).post(
+        "/person/check",
+        files={"file": ("me.jpg", person_photo, "image/jpeg")},
+        data={"consent": "true", "adult_confirmed": "true"},
+    )
     assert resp.status_code == 200
     assert resp.json()["ok_to_submit"] is True
 
