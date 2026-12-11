@@ -2,7 +2,51 @@
 
 > ThriftOn is a pre-flight check and listing assistant for secondhand sellers: it catches photos that will produce a bad try-on before a credit is spent, sends the photos that pass to Clothsy as they are, and turns them into consistent catalog photos for the listing.
 
+- **Pre-Recorded Static Showcase (Hugging Face Space)**: <https://huggingface.co/spaces/ShangYi7/thrifton>（直連：<https://shangyi7-thrifton.static.hf.space>）
+- **GitHub Repository**: <https://github.com/ShangYi7/thrifton>
+
 HackTheFashion Global'26 原型。2026-12-11 的 A/B 實驗顯示「先整理再試穿更準」站不住（整理後 2 勝 9 平 4 敗），所以轉向：賣家上傳後先跑**試穿前把關**，會失敗的照片在花額度前就建議重拍；通過的照片才能刊登。**試穿送的是賣家原圖**（只做縮放、轉正、轉 JPEG），因為 A/B 和重測都顯示 Clothsy 吃原圖比較準；固定 1200×1600 白底置中的上架照只用在商品列表和商品頁，不宣稱能讓試穿更準。`/compare` 改為離線重播已記錄結果的唯讀展示，不呼叫試穿、不花額度。轉向的實測結果見 [docs/pivot-results.md](docs/pivot-results.md)。試穿服務預設為 **mock**，不需要 API key，不消耗 Clothsy 額度；成功圖是合成佔位圖，不是真實虛擬試穿。
+
+## Run Live Locally
+
+To run the full interactive FastAPI + Next.js app locally with your own Clothsy API key (not included in this repository):
+
+1. **Clone the repository**
+
+   ```bash
+   git clone https://github.com/ShangYi7/thrifton.git
+   cd thrifton
+   ```
+
+2. **Create `.env` from `.env.example` and add your own Clothsy API key**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Edit `.env` (gitignored, never commit it):
+
+   ```dotenv
+   CLOTHSY_MODE=live
+   CLOTHSY_API_KEY=<your-own-clothsy-api-key>
+   QUOTA_TOTAL=30
+   QUOTA_PER_SESSION=3
+   LIVE_CREDIT_HARD_CAP=30
+   AUTO_SEED_DEMO=true
+   ```
+
+3. **Option A — Run in a single Docker container (recommended, models pre-downloaded at build)**
+
+   ```bash
+   docker build -t thrifton .
+   docker run --rm -p 7860:7860 --env-file .env thrifton
+   ```
+
+   Open <http://127.0.0.1:7860>.
+
+4. **Option B — Run backend and frontend directly**
+
+   Follow the Python + Next.js commands in [安裝與啟動](#安裝與啟動) below, keeping `CLOTHSY_MODE=live` and `CLOTHSY_API_KEY` in root `.env`.
 
 ## 安裝與啟動
 
@@ -66,7 +110,8 @@ mock 不再對原圖加額外拒絕規則（舊版的 75% 規則會讓示範看�
 
 ## Docker 與 Hugging Face Spaces 部署
 
-根目錄提供單一容器 `Dockerfile`（多階段建置，適用免費 CPU Docker Space）：
+- **目前公開部署（免費靜態展示 Space）**：因 Hugging Face 免費帳號僅提供 Static Space（Docker/Gradio `cpu-basic` 需 PRO 訂閱），線上公開展示部署於免費 Static Space <https://huggingface.co/spaces/ShangYi7/thrifton>（直連 <https://shangyi7-thrifton.static.hf.space>），以 `backend/scripts/build_static_space.py` 從離線展示資料建置 6 組精選範例（3 組被把關擋下、3 組通過＋原圖試穿成功，全部標明 Pexels 來源與 AI 虛構人物），不需 key、不呼叫 live API。
+- **完整動態版單容器 `Dockerfile`**：根目錄亦提供多階段建置 `Dockerfile`（適用本機 Docker 或支援 2 GB+ RAM 的 Docker 託管平台／HF PRO Docker Space）：
 
 - **單容器架構**：Next.js standalone 前端監聽 `0.0.0.0:7860`（Hugging Face Spaces 預設埠），透過同源 `/api/*` 反向代理至同一容器內的 FastAPI 後端（`127.0.0.1:8000`，單一 uvicorn worker）。
 - **預先下載模型**：MediaPipe Pose Landmarker（~6 MB）與 `rembg u2net`（~176 MB，Apache-2.0）皆於 `docker build` 階段下載進映像（`REMBG_HOME=/app/models`），容器啟動不需再聯網抓模型。

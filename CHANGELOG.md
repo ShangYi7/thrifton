@@ -1,5 +1,22 @@
 # Changelog
 
+## 更新日期：2026-12-11（v0.3.3）
+
+### 建置並部署免費 Hugging Face Static Space 離線展示頁，補齊 GitHub README 英文快速啟動步驟
+
+- **現象**：Hugging Face 免費帳號建立 Docker Space 會回傳 `402 Payment Required`（`cpu-basic` 需 PRO 訂閱），依主人決定改部署免費 HF Static Space（`https://huggingface.co/spaces/ShangYi7/thrifton`、直連 `https://shangyi7-thrifton.static.hf.space`），不需 API key、不呼叫 live 試穿、消耗 0 次額度。頁面全英文展示 6 組精選預先記錄範例（3 組被把關攔下附原因與重拍建議、3 組通過附 1200×1600 白底上架照與原圖 Clothsy 試穿結果），清楚標示 Pexels 衣服照來源、AI 虛構人物與預先跑好聲明，並於頁首提供 GitHub 連結與本機自帶 key 跑 live 版步驟連結。
+- **技術細節**：
+  - 新增 `backend/scripts/build_static_space.py`：從離線 showcase manifest 產生純靜態展示站（`index.html`、`styles.css`、`README.md` 與 6 組共 18 張圖片），沿用專案編輯選物色彩與排版；不含任何 API key、本機路徑或真人照片。
+  - 更新 `README.md`：頁首補上 Hugging Face Static Space 與 GitHub 連結，新增英文 `## Run Live Locally` 步驟段落（供 Space 頁首按鈕直達），並更新部署說明區分免費 Static Space 與完整動態 Docker 版。
+  - 新增瀏覽器實際驗證截圖：`docs/screenshots/hf-space-1440.png`、`docs/screenshots/hf-space-390.png`。
+- **驗證**：`ruff check .`、`ruff format --check .`、`mypy app scripts`（33 個檔案）通過；靜態包審計 0 中文／0 本機路徑／0 密鑰；以本機 Chrome（playwright-core）開啟 `https://shangyi7-thrifton.static.hf.space` 於 1440×900 與 390×844 實測皆回 HTTP 200、0 console/page errors、18/18 張圖片完整載入、無水平溢出（`scrollWidth == innerWidth`），並完成截圖目視檢查。
+- **修改檔案**：
+  - `CHANGELOG.md`
+  - `README.md`
+  - `backend/scripts/build_static_space.py`
+  - `docs/screenshots/hf-space-1440.png`
+  - `docs/screenshots/hf-space-390.png`
+
 ## 更新日期：2026-12-11（v0.3.2）
 
 ### 支援單容器 Docker Space 部署、Live 模式額度顯示與耗盡自動範例展示，並完成公開發布清理
