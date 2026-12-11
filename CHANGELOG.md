@@ -2,6 +2,19 @@
 
 ## 更新日期：2026-12-11
 
+### 使用 Gemini Nano Banana 3 自然場景虛構人物照完成兩次真實 Clothsy 試穿
+
+- **現象**：前兩次實測中合成人偶與半身照皆遭 Clothsy 422 `PERSON_PHOTO_REJECTED` 拒絕，未能驗證完整試穿與下載流程。改以 Gemini Nano Banana 3 生成自然真實場景（淺景深）的完全虛構成年人全身照後，第 1 張（明亮客廳場景虛構男性）搭配衣服原圖與整理後衣服各實跑 1 次，**兩次皆試穿成功**（平均延遲 18.58 秒），帳戶額度由 100 降為 98（花費 2 次），本機硬上限剩 4。
+- **技術細節**：實測完整驗證 `POST /images`（201：`expiresAt`、`id`）、`POST /tryons`（202：`id`、`pollUrl`、`status="pending"`）、`GET /tryons/{id}`（200：`id`、`resultUrl`、`status`，前 3 次 `pending` 含空 `resultUrl`，第 4 次 `success`）與 `resultUrl` 形狀（`https://api.clothsyai.fabricvton.com/i/<token 76 字元>`，GET 回 200 `image/jpeg` 1200×1600）。現有 `LiveClothsyClient` 與 `scripts/smoke_live.py` 完全相容，未改動產品 client；在 `backend/tests/test_live_client.py` 新增 `test_live_contract_matches_observed_clothsy_responses` 鎖定實測回應契約。新增 `docs/synthetic-people.md` 記錄模型、生成時間與提示詞（不含圖片與本機路徑），並更新 `docs/phase3-live.md`。
+- **驗證**：pytest 116 項通過（既有 Starlette/httpx 棄用警告 1 項），ruff check、ruff format --check、mypy（app、scripts）全數通過。
+- **修改檔案**：
+  - `CHANGELOG.md`
+  - `backend/tests/test_live_client.py`
+  - `docs/phase3-live.md`
+  - `docs/smoke-live-20261211T065014985890.json`
+  - `docs/smoke-live-20261211T065107451879.json`
+  - `docs/synthetic-people.md`
+
 ### 煙霧測試可指定 repo 外的人物照與衣服版本；主人照片仍被上游拒絕
 
 - **現象**：煙霧腳本原本只能送合成人偶與整理後衣服，無法比較原圖和整理後衣服，也無法安全使用私人照片。用主人照片實跑一次，`POST /tryons` 回 422 `PERSON_PHOTO_REJECTED`，帳戶額度 100 未變，依指示停止，沒有跑整理後衣服那次。

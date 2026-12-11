@@ -51,6 +51,49 @@
 
 下一步：換一張上游會接受的人物照（建議直式、全身入鏡、正面、單人）。主人換照片後，依序跑 `--garment original` 和 `--garment cleaned` 各一次即可，預計花 2 次額度。
 
+## 第三次真實煙霧測試：Gemini Nano Banana 3 虛構人物照（2026-12-11 06:50 UTC）
+
+改用 Gemini Nano Banana 3（`gemini-nano-banana-3`）生成的完全虛構成年人全身照，依主人更新後的要求採用自然真實場景與淺景深背景（詳細生成時間與提示詞見 [synthetic-people.md](./synthetic-people.md)）。改版後成功生成 2 張自然場景人物照（第 3 張因生圖配額上限需約 4 小時 57 分鐘重置而未再重試；先前的純色背景照已棄用未送測）。實測第 1 張（明亮客廳場景、虛構 32 歲東亞男性）即被 Clothsy 接受，接著用同一張完成整理後衣服的第二次試穿；人物照與結果圖皆保存於 repo 外私人資料夾，不納入 Git。
+
+### 第 1 趟：人物 1 ＋ 衣服原圖（`--garment original`）
+
+| 步驟 | 端點 | HTTP | 回應欄位 | 結果 | 延遲 |
+| --- | --- | --- | --- | --- | --- |
+| 試穿前查額度（免費） | `GET /account` | 200 | `credits`、`scope` | `credits=100` | 0.67 秒 |
+| 上傳人物 1＋衣服原圖 | `POST /images` ×2 | 201、201 | `expiresAt`、`id` | 兩張都收下 | 合計 1.75 秒 |
+| 建立試穿 | `POST /tryons` | 202 | `id`、`pollUrl`、`status` | `status="pending"`，建立成功 | 3.16 秒 |
+| 輪詢試穿結果 | `GET /tryons/{id}` ×4 | 200 ×4 | `id`、`resultUrl`、`status` | 前 3 次 `pending`，第 4 次 `success` | 含等待 13.66 秒（純 HTTP 3.62 秒） |
+| 下載結果圖（無憑證 GET） | `GET /i/<token 76 字元>` | 200 | `image/jpeg` | 1200×1600 JPEG（238,479 bytes），存於 repo 外 | 不計入試穿延遲 |
+| 試穿後查額度（免費） | `GET /account` | 200 | `credits`、`scope` | `credits=99`（扣 1 次） | 0.69 秒 |
+
+- 試穿總延遲（不含下載）：`18.56 秒`（`18562.0 ms`）。
+- 報告檔：`docs/smoke-live-20261211T065014985890.json`。
+
+### 第 2 趟：人物 1 ＋ 整理後衣服（`--garment cleaned`）
+
+| 步驟 | 端點 | HTTP | 回應欄位 | 結果 | 延遲 |
+| --- | --- | --- | --- | --- | --- |
+| 上傳人物 1＋整理後衣服 | `POST /images` ×2 | 201、201 | `expiresAt`、`id` | 兩張都收下 | 合計 1.80 秒 |
+| 建立試穿 | `POST /tryons` | 202 | `id`、`pollUrl`、`status` | `status="pending"`，建立成功 | 3.20 秒 |
+| 輪詢試穿結果 | `GET /tryons/{id}` ×4 | 200 ×4 | `id`、`resultUrl`、`status` | 前 3 次 `pending`，第 4 次 `success` | 含等待 13.59 秒（純 HTTP 3.55 秒） |
+| 下載結果圖（無憑證 GET） | `GET /i/<token 76 字元>` | 200 | `image/jpeg` | 1200×1600 JPEG（237,212 bytes），存於 repo 外 | 不計入試穿延遲 |
+| 試穿後查額度（免費） | `GET /account` | 200 | `credits`、`scope` | `credits=98`（再扣 1 次） | 0.67 秒 |
+
+- 試穿總延遲（不含下載）：`18.59 秒`（`18594.0 ms`）。
+- 報告檔：`docs/smoke-live-20261211T065107451879.json`。
+
+### 彙總與和 mock 的差異
+
+- **成功率與延遲**：本次送出 2 次、成功 2 次（人物 1 搭配原圖與整理後衣服皆一次通過，平均試穿延遲 18.58 秒，不含結果下載）。人物 2 未動用額度送測。
+- **額度變化**：Clothsy 帳戶 `100 → 98`（本次花費 2 次，低於本輪 4 次上限）；本機帳本 `used=2`、`pending=0`、`refunded=2`、`hard_cap=6`、`remaining=4`。
+- **真實回應格式與 mock 的差異**：
+  - `POST /images`（201）：真實回應欄位為 `expiresAt`、`id`（多出 `expiresAt`，client 只讀 `id`，相容）。
+  - `POST /tryons`（202）：真實回應欄位為 `id`、`pollUrl`、`status`，`status` 為 `"pending"`（`MockClothsyClient` 回 `"queued"`）。`LiveClothsyClient` 已透過 `_STATUS_ALIASES` 把 `"pending"` 轉為 `"queued"`，並刻意忽略 `pollUrl`，自行組裝 `/tryons/{id}`。
+  - `GET /tryons/{id}`（200）：輪詢中與成功時欄位皆為 `id`、`resultUrl`、`status`；未完成時 `status` 維持 `"pending"`（未出現 `"processing"`）且 `resultUrl` 為空值；完成時 `status` 為 `"success"`（`MockClothsyClient` 用 `"succeeded"`）。`LiveClothsyClient` 已對應 `"success" → "succeeded"` 並安全讀取 `resultUrl`。
+  - `resultUrl` 形狀：兩次皆為 `https://api.clothsyai.fabricvton.com/i/<token 76 字元>`（無 query string），與 `save_result` 主機白名單與 `image/jpeg` 檢查完全吻合。
+  - 衣服版本行為：`MockClothsyClient` 對 `original` 套用 75% 示範拒絕規則；真實 API 對本次合成條紋衣的原圖與整理後版本雙雙接受。
+- **程式變更**：現有 `LiveClothsyClient` 與 `scripts/smoke_live.py` 均與實測格式完全相容，**未修改產品 client**；僅在 `backend/tests/test_live_client.py` 新增回歸測試 `test_live_contract_matches_observed_clothsy_responses`，鎖定實測的 `expiresAt`、`pollUrl`、`pending` 帶 `resultUrl: null` 與 `success` 回傳形狀。
+
 ## 設定與執行
 
 根目錄 `.env` 是唯一預設設定檔；從根目錄或 `backend/` 啟動都由 `config.py` 的檔案位置定位。環境變數優先於 `.env`，可用部署環境覆寫。`.env`、根目錄 `data/` 與 `backend/data/` 都不納入 Git。不要把金鑰放在前端或命令列參數。

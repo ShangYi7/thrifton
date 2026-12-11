@@ -230,3 +230,39 @@ async def test_upload_create_poll_flow_defaults_to_two_and_half_seconds() -> Non
         assert rec.requests[0].extensions["timeout"]["read"] >= 70
     finally:
         await client.aclose()
+
+
+async def test_live_contract_matches_observed_clothsy_responses() -> None:
+    """鎖定 2026-12-11 實測的 Clothsy 真實回應形狀（expiresAt、pollUrl、pending 含 null resultUrl）。"""
+    token = "a" * 76
+    result_url = f"https://api.clothsyai.fabricvton.com/i/{token}"
+    rec = Recorder(
+        [
+            httpx.Response(201, json={"id": "img_p", "expiresAt": "2026-12-12T06:50:00.000Z"}),
+            httpx.Response(201, json={"id": "img_g", "expiresAt": "2026-12-12T06:50:01.000Z"}),
+            httpx.Response(
+                202,
+                json={"id": "tr_live", "status": "pending", "pollUrl": "/api/v1/tryons/tr_live"},
+            ),
+            httpx.Response(200, json={"id": "tr_live", "status": "pending", "resultUrl": None}),
+            httpx.Response(200, json={"id": "tr_live", "status": "success", "resultUrl": result_url}),
+        ]
+    )
+    client = _client(rec)
+    try:
+        p = await client.upload_image(b"person", "image/jpeg")
+        g = await client.upload_image(b"garment", "image/jpeg")
+        result = await run_tryon(
+            client, TryonRequest(p, g, "Forest green striped shirt"), "live-shape-key", sleep=_no_sleep
+        )
+        assert result.job_id == "tr_live"
+        assert result.result_url == result_url
+        assert [r.url.path for r in rec.requests] == [
+            "/api/v1/images",
+            "/api/v1/images",
+            "/api/v1/tryons",
+            "/api/v1/tryons/tr_live",
+            "/api/v1/tryons/tr_live",
+        ]
+    finally:
+        await client.aclose()
