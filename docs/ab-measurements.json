@@ -1,0 +1,2919 @@
+{
+  "started": "2026-12-11T07:35:28.726754+00:00",
+  "samples": [
+    {
+      "id": "pexels-14459666",
+      "sha256": "963ba7ce7824ca9f2a94975eb3f0d2883a442a64eccf9f8ee9636922e42b2b42",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 160.9,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 4662.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.133,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 90,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-26546544",
+      "sha256": "0c7bc20a67db6b18e277745fbef2d0647ec893cdb44221d4fea37f09e2928f44",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 300.3,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 4770.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.121,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 90,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-6046230",
+      "sha256": "ed7447e6a0b7352b8fe6aa9e44361065f52a8f7cbfd94a3929962fca78f92495",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 142.2,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 931.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.055,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 90,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-37704840",
+      "sha256": "ddedc5c5557fe1626c128f8cbd17c6c69e90ac401655d583fc3b8ea26bef812d",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 308.6,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 4390.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.385,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 100,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-18186107",
+      "sha256": "d3490975824018b4579a3d775d6c597c7e9c8c525e95b03379c881b82dab04c0",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 634.7,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 3860.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.205,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 100,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-22613978",
+      "sha256": "549d47dc01e18f6981f53c046d45ea2018105ce2b9d6f796aabbb5c5f5f65350",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 143.3,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 4377.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.255,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 100,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-19895979",
+      "sha256": "969bd270d16d1b618cec40ca099c345c6b3b50637cd9fbbbcaebef4a9aaa201d",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 4153.1,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 2861.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.365,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 100,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-9558761",
+      "sha256": "3b5e50e4fd6451d501837c4e887067867036d06210602c5919225cac6d4d479e",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "warn",
+            "value": 70.1,
+            "threshold": 100.0,
+            "advice": "The photo is slightly soft. Try again with steadier hands or more light for sharper fabric detail."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 4076.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.283,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 90,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-4495700",
+      "sha256": "7d967f24732e620f3a2f0b767b80eb8ee47f2cfe326df0919611c9f6ac44dd55",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "warn",
+            "value": 66.6,
+            "threshold": 100.0,
+            "advice": "The photo is slightly soft. Try again with steadier hands or more light for sharper fabric detail."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 3134.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.09,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "warn",
+            "value": 2.0,
+            "threshold": 2.0,
+            "advice": "Part of the garment may be cut off. Step back so the whole piece, including sleeves and hem, is visible."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "fail",
+            "value": 2.0,
+            "threshold": 1.0,
+            "advice": "We found 2 separate items. Photograph one garment at a time for the best try-on."
+          }
+        ],
+        "score": 50,
+        "ok_to_submit": false
+      }
+    },
+    {
+      "id": "pexels-29995921",
+      "sha256": "bc22cb7588a277caac677bbc23c302b09629cb9080b95a8480d36632a9765397",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "warn",
+            "value": 62.7,
+            "threshold": 100.0,
+            "advice": "The photo is slightly soft. Try again with steadier hands or more light for sharper fabric detail."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 2873.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.214,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 90,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-3932950",
+      "sha256": "56b5a6c7dfc80b0a4f4039df230f9aa65e8fe3fb0b3970fc26e8105e331825d8",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "fail",
+            "value": null,
+            "threshold": null,
+            "advice": "We couldn't assess garment detail; retake one garment against a contrasting background."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "fail",
+            "value": null,
+            "threshold": null,
+            "advice": "We couldn't measure the garment; move closer and photograph one clearly visible item."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "fail",
+            "value": 0.0,
+            "threshold": 0.15,
+            "advice": "The garment fills too little of the photo. Move closer so it takes up most of the frame."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "fail",
+            "value": null,
+            "threshold": null,
+            "advice": "We couldn't assess framing; include the whole garment with a small margin around it."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "fail",
+            "value": 0.0,
+            "threshold": 1.0,
+            "advice": "We couldn't find a garment. Lay it flat or hang it against a plain, contrasting background."
+          }
+        ],
+        "score": 0,
+        "ok_to_submit": false
+      }
+    },
+    {
+      "id": "pexels-27631694",
+      "sha256": "29a17321a7776bafd635278f92862e210247a9b432171169fe8e7f2f66cceee1",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "warn",
+            "value": 52.0,
+            "threshold": 100.0,
+            "advice": "The photo is slightly soft. Try again with steadier hands or more light for sharper fabric detail."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 2741.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.095,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 80,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-8788679",
+      "sha256": "3f47e9d4452f4ed15e92bc597797a734b92d7f38efaeeb638cb38898d2dac058",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 224.5,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 2331.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.347,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 100,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-37073368",
+      "sha256": "9552f99e3adfc65fb74c4cfe2be9e3391fedf9a12b5e3c2935fb44f4e9f21d62",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 357.0,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 3046.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.099,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 90,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-11404510",
+      "sha256": "5e43d3ca6bb26e280ec51dfc370fa2bc23cd9cdf73813cca49617237f3465a86",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 232.1,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 3397.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.362,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "warn",
+            "value": 2.0,
+            "threshold": 2.0,
+            "advice": "Part of the garment may be cut off. Step back so the whole piece, including sleeves and hem, is visible."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "fail",
+            "value": 2.0,
+            "threshold": 1.0,
+            "advice": "We found 2 separate items. Photograph one garment at a time for the best try-on."
+          }
+        ],
+        "score": 70,
+        "ok_to_submit": false
+      }
+    },
+    {
+      "id": "pexels-37468339",
+      "sha256": "ccf199e0ba3b15bf94d0f0557406e14bb4e69219681b5aa5271ae02f3e76b7c4",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 144.7,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 4079.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.308,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 100,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-34156905",
+      "sha256": "afd413aede57319c7667af755b68cd3d33d8f3b7f58daa2e80b067dde5090de1",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "warn",
+            "value": 89.6,
+            "threshold": 100.0,
+            "advice": "The photo is slightly soft. Try again with steadier hands or more light for sharper fabric detail."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 2271.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.169,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 90,
+        "ok_to_submit": true
+      }
+    },
+    {
+      "id": "pexels-22441297",
+      "sha256": "8949b59c9f45ab43575e4bb8c114b40f345a8da9f9500ef8f3e34732d3cc3061",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 677.3,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 1090.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "fail",
+            "value": 0.029,
+            "threshold": 0.15,
+            "advice": "The garment fills too little of the photo. Move closer so it takes up most of the frame."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 80,
+        "ok_to_submit": false
+      }
+    },
+    {
+      "id": "pexels-12944791",
+      "sha256": "d1fd9e17c7b695890b55b5045836105cbff25ad6c54b0754b62edba078c2df8e",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 1139.4,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 3976.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.256,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          }
+        ],
+        "score": 100,
+        "ok_to_submit": true
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "id": "pexels-14459666",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 32859.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-14459666",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29937.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-26546544",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 28844.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-26546544",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29297.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-6046230",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29375.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-6046230",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29187.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-37704840",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29078.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-37704840",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29437.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-18186107",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 28969.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-18186107",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29360.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-22613978",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29078.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-22613978",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29250.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-19895979",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 33265.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-19895979",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 30485.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-9558761",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29359.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-9558761",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29484.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-29995921",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29031.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-29995921",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 28922.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-27631694",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29266.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-27631694",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29812.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-8788679",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 30422.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-8788679",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 28656.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-37073368",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29250.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-37073368",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29375.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-37468339",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 28906.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-37468339",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29547.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-34156905",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 29313.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-34156905",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29141.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-12944791",
+      "variant": "original",
+      "status": "success",
+      "latency_ms": 28829.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-12944791",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 29547.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    }
+  ],
+  "account_before": 98,
+  "account_after": 68
+}

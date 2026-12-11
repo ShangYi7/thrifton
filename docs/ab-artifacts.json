@@ -1,0 +1,680 @@
+{
+  "generated_at": "2026-12-11T07:54:35.066945+00:00",
+  "artifacts": [
+    {
+      "file": "garments/pexels-14459666.jpg",
+      "sha256": "963ba7ce7824ca9f2a94975eb3f0d2883a442a64eccf9f8ee9636922e42b2b42",
+      "bytes": 2405512,
+      "dimensions": [
+        4160,
+        6240
+      ]
+    },
+    {
+      "file": "results/pexels-14459666-cleaned.jpg",
+      "sha256": "d45f3cccebcd3eacd171befe7ec9881ad705188a45f5ee541e794e103ce4dde0",
+      "bytes": 104412,
+      "dimensions": [
+        894,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-14459666-original-tryon.jpg",
+      "sha256": "6d86c6c9a4263ce0d3dcf5265f8f881937939c98a9402aa60b198eeb8239eb30",
+      "bytes": 240488,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-14459666-cleaned-tryon.jpg",
+      "sha256": "5c8d371800e8dc717c9cd58b3a85de2c743e0138878070b977d6c0ac8186c80d",
+      "bytes": 243919,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-14459666-comparison.jpg",
+      "sha256": "0b3e76fbfaf1f8850174b37c584cbfb0f2eb5a9ba9713f846bb9c02554a39a85",
+      "bytes": 226028,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-26546544.jpg",
+      "sha256": "0c7bc20a67db6b18e277745fbef2d0647ec893cdb44221d4fea37f09e2928f44",
+      "bytes": 4352709,
+      "dimensions": [
+        3944,
+        7008
+      ]
+    },
+    {
+      "file": "results/pexels-26546544-cleaned.jpg",
+      "sha256": "a98d7a4b7ddb09e584f68eae8a2bc2a1fafeff0c2766892ba9c97ce147e6aefb",
+      "bytes": 89517,
+      "dimensions": [
+        609,
+        1562
+      ]
+    },
+    {
+      "file": "results/pexels-26546544-original-tryon.jpg",
+      "sha256": "4da400203680467c9caf5f6fe25b1728a68c0332d79f00baac5085d852721c47",
+      "bytes": 252298,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-26546544-cleaned-tryon.jpg",
+      "sha256": "ed6a85c950cc2d9146443ccb37133f10d3b84938ae1421616045b15bb79ccac5",
+      "bytes": 249139,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-26546544-comparison.jpg",
+      "sha256": "8d1789390eade5c6029aa70c2b2fa3f05b77643ddc31f3cee603d08d51beb96f",
+      "bytes": 228958,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-6046230.jpg",
+      "sha256": "ed7447e6a0b7352b8fe6aa9e44361065f52a8f7cbfd94a3929962fca78f92495",
+      "bytes": 815413,
+      "dimensions": [
+        3696,
+        2448
+      ]
+    },
+    {
+      "file": "results/pexels-6046230-cleaned.jpg",
+      "sha256": "1d898c0de7f202ba64fcbdd85aa4c54d2343767dba11f8f636d9c4be38287ea5",
+      "bytes": 22832,
+      "dimensions": [
+        578,
+        560
+      ]
+    },
+    {
+      "file": "results/pexels-6046230-original-tryon.jpg",
+      "sha256": "a2e551aa7172d05614da8e8dd96254010ba42f028a123166fdca89afcceb700c",
+      "bytes": 229429,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-6046230-cleaned-tryon.jpg",
+      "sha256": "6bfcc804a83bdbf0cd3ad6db1842d94720d77be9614480ea54dd0b8f4259ed76",
+      "bytes": 235042,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-6046230-comparison.jpg",
+      "sha256": "bfd5c148df0fcbcacd9845dc1e7d6e1a79c87c01bb0c6bb42ce4b5c9b7cab974",
+      "bytes": 207925,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-37704840.jpg",
+      "sha256": "ddedc5c5557fe1626c128f8cbd17c6c69e90ac401655d583fc3b8ea26bef812d",
+      "bytes": 5085443,
+      "dimensions": [
+        4480,
+        6720
+      ]
+    },
+    {
+      "file": "results/pexels-37704840-cleaned.jpg",
+      "sha256": "520ce4180c9f36f8afb08ac9b407c275f802374d7966ed4e501b60fd512057e2",
+      "bytes": 376437,
+      "dimensions": [
+        1365,
+        1388
+      ]
+    },
+    {
+      "file": "results/pexels-37704840-original-tryon.jpg",
+      "sha256": "3287dda69ba74da91c6b66d62ddd31bcce8c0841f46313ad2225bea198ffc4c8",
+      "bytes": 239164,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-37704840-cleaned-tryon.jpg",
+      "sha256": "caafe3bde18b08141c24ad5e100d13143af537dc32a7e4aa117eb1f5301c9766",
+      "bytes": 240238,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-37704840-comparison.jpg",
+      "sha256": "68e4c8c79b9f4ec808b34618069def2b87b679957094d8127feb5737969d10a7",
+      "bytes": 265840,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-18186107.jpg",
+      "sha256": "d3490975824018b4579a3d775d6c597c7e9c8c525e95b03379c881b82dab04c0",
+      "bytes": 5252032,
+      "dimensions": [
+        5170,
+        7751
+      ]
+    },
+    {
+      "file": "results/pexels-18186107-cleaned.jpg",
+      "sha256": "c006dd392dea83baba2181000353f7d741bdda577b409be77db6a951d47df8dd",
+      "bytes": 257966,
+      "dimensions": [
+        1017,
+        1142
+      ]
+    },
+    {
+      "file": "results/pexels-18186107-original-tryon.jpg",
+      "sha256": "87ef651ecd93a9915fb6251ee5e4a6b3afc56f67fee3100abdd9d0cb12ca9ce5",
+      "bytes": 259199,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-18186107-cleaned-tryon.jpg",
+      "sha256": "51cfe0e97793e24768464bf719fb2fb62f5ec23dbdc8f2d76724b8ce9c450285",
+      "bytes": 260455,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-18186107-comparison.jpg",
+      "sha256": "aa5d6b726861c0640d1a2573039496b8127a9eeb170f40b13cbff866f2622c88",
+      "bytes": 262464,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-22613978.jpg",
+      "sha256": "549d47dc01e18f6981f53c046d45ea2018105ce2b9d6f796aabbb5c5f5f65350",
+      "bytes": 1609446,
+      "dimensions": [
+        4480,
+        6720
+      ]
+    },
+    {
+      "file": "results/pexels-22613978-cleaned.jpg",
+      "sha256": "fa896dcb03cfe187185986c68d11308e19bb5617a41599271a96ed0ce1200b6d",
+      "bytes": 172016,
+      "dimensions": [
+        1025,
+        1494
+      ]
+    },
+    {
+      "file": "results/pexels-22613978-original-tryon.jpg",
+      "sha256": "2d0692c29e17c8bca37c00757baf021085e0020f4a61c1a2f4a0bcbf4451ce38",
+      "bytes": 252201,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-22613978-cleaned-tryon.jpg",
+      "sha256": "08e93eb37cd3e365dc5f1c19cc8ceec90b2e1ac0f00d68772ab40d491c29e710",
+      "bytes": 253342,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-22613978-comparison.jpg",
+      "sha256": "ef4e438cf8001a6ac5929b5f7a363b3b21b126e4a59104ad37c81eced58851cf",
+      "bytes": 245613,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-19895979.jpg",
+      "sha256": "969bd270d16d1b618cec40ca099c345c6b3b50637cd9fbbbcaebef4a9aaa201d",
+      "bytes": 1052878,
+      "dimensions": [
+        2114,
+        3174
+      ]
+    },
+    {
+      "file": "results/pexels-19895979-cleaned.jpg",
+      "sha256": "b204b971d909a21b120229e9224e6facbae49bc53a01880778f77b297a08423b",
+      "bytes": 343016,
+      "dimensions": [
+        875,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-19895979-original-tryon.jpg",
+      "sha256": "7411b9d0ae6654e7bb6b7300eecd14c3430f664dde7f41a5bba7307a14b93744",
+      "bytes": 325453,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-19895979-cleaned-tryon.jpg",
+      "sha256": "ebc0a88cf70bdfaa904b805297e369fb7a31ae618d7c9fb705c834f8e070d6e1",
+      "bytes": 317998,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-19895979-comparison.jpg",
+      "sha256": "e20ee11bb637b1256caae098b00535e709ee0e64d37eec3f48d57ea39c20b751",
+      "bytes": 361559,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-9558761.jpg",
+      "sha256": "3b5e50e4fd6451d501837c4e887067867036d06210602c5919225cac6d4d479e",
+      "bytes": 1118132,
+      "dimensions": [
+        3961,
+        5941
+      ]
+    },
+    {
+      "file": "results/pexels-9558761-cleaned.jpg",
+      "sha256": "aaa086ced7e273d5e00b4893823a1b0caecdad0744b622e581c20187495a13be",
+      "bytes": 138164,
+      "dimensions": [
+        892,
+        1573
+      ]
+    },
+    {
+      "file": "results/pexels-9558761-original-tryon.jpg",
+      "sha256": "66d0a4717aa7560b21aa8bc0eb85cc90e529269d7e58c29ae81bc81489a1e090",
+      "bytes": 236627,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-9558761-cleaned-tryon.jpg",
+      "sha256": "95be0b41c33b833f71f1dbb63d5bd0ecb44c7a43529b0aa270b897da70fa40e6",
+      "bytes": 237987,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-9558761-comparison.jpg",
+      "sha256": "cb4493e5c55736e0de9e0bbea8ab8e91ab92831712de3f77069a4d6f0b01fc31",
+      "bytes": 220508,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-29995921.jpg",
+      "sha256": "bc22cb7588a277caac677bbc23c302b09629cb9080b95a8480d36632a9765397",
+      "bytes": 1989375,
+      "dimensions": [
+        4160,
+        6240
+      ]
+    },
+    {
+      "file": "results/pexels-29995921-cleaned.jpg",
+      "sha256": "424894843bbe934c1976ed815d2b58ce8d47b703313204101872480692bd4e64",
+      "bytes": 145136,
+      "dimensions": [
+        1048,
+        1057
+      ]
+    },
+    {
+      "file": "results/pexels-29995921-original-tryon.jpg",
+      "sha256": "5976aec11de3d8bef44a0b166585c558203990705ffd4a09a490e8e899f66c46",
+      "bytes": 241090,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-29995921-cleaned-tryon.jpg",
+      "sha256": "a81e4daddf1a12b5c1b7069173a2a2c284bcecdb7b1405ba563728b1eb8fa9cf",
+      "bytes": 242390,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-29995921-comparison.jpg",
+      "sha256": "25503b44b6bf67e97423b3d52b935be9e10246140b39ae54055eef98042ee074",
+      "bytes": 246730,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-27631694.jpg",
+      "sha256": "29a17321a7776bafd635278f92862e210247a9b432171169fe8e7f2f66cceee1",
+      "bytes": 3110600,
+      "dimensions": [
+        3827,
+        5740
+      ]
+    },
+    {
+      "file": "results/pexels-27631694-cleaned.jpg",
+      "sha256": "6e0009a8615d37ec70d0e693deaf941691ac1412bd591002601a2bc8f51a8434",
+      "bytes": 27187,
+      "dimensions": [
+        465,
+        1096
+      ]
+    },
+    {
+      "file": "results/pexels-27631694-original-tryon.jpg",
+      "sha256": "0eb6a592ab301bd7a105421626824dba62e68ef17fe57a1d23486e2f8fbbe70f",
+      "bytes": 231769,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-27631694-cleaned-tryon.jpg",
+      "sha256": "99436b00048d32994eee9506c8ee84d1e203239ec7bc594f53a60bf16e12ea37",
+      "bytes": 231391,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-27631694-comparison.jpg",
+      "sha256": "19a24105bb578e8f66c98777f68817047989b9e2d8e0667bc0c2b190bcb2248c",
+      "bytes": 231696,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-8788679.jpg",
+      "sha256": "3f47e9d4452f4ed15e92bc597797a734b92d7f38efaeeb638cb38898d2dac058",
+      "bytes": 791457,
+      "dimensions": [
+        2333,
+        3500
+      ]
+    },
+    {
+      "file": "results/pexels-8788679-cleaned.jpg",
+      "sha256": "e7119769b354ffab66452da1994c4ddc826a833d6adcdd1174d80a0dc2909bd3",
+      "bytes": 257261,
+      "dimensions": [
+        1062,
+        1446
+      ]
+    },
+    {
+      "file": "results/pexels-8788679-original-tryon.jpg",
+      "sha256": "cd2cafa74194f58d56e16dae2066fb3a60db807f8c64a8781ca540c6fbcb7633",
+      "bytes": 248706,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-8788679-cleaned-tryon.jpg",
+      "sha256": "b41f666a5c433fe2cc9b63c5e4a07418ee1d5df335dc2560a728e2c349f470bb",
+      "bytes": 251411,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-8788679-comparison.jpg",
+      "sha256": "d030af908fc70fec1cf9d2b64c644a356366b88a219aeb575fd4e152a74f8efa",
+      "bytes": 251382,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-37073368.jpg",
+      "sha256": "9552f99e3adfc65fb74c4cfe2be9e3391fedf9a12b5e3c2935fb44f4e9f21d62",
+      "bytes": 660571,
+      "dimensions": [
+        5963,
+        3354
+      ]
+    },
+    {
+      "file": "results/pexels-37073368-cleaned.jpg",
+      "sha256": "00d356f1150cd79fbeacac2f3c292351e4dd656ef816db27e083b35e078a0f18",
+      "bytes": 82329,
+      "dimensions": [
+        1172,
+        525
+      ]
+    },
+    {
+      "file": "results/pexels-37073368-original-tryon.jpg",
+      "sha256": "9c166384173bbccf431509824d9914b439fcbe9516ccdbfe4e6e5a4c6e39ba06",
+      "bytes": 269256,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-37073368-cleaned-tryon.jpg",
+      "sha256": "49bd205105008d0f6c6a065ecffafbb1c0001bdf4b14800813a75eb602e76f05",
+      "bytes": 246879,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-37073368-comparison.jpg",
+      "sha256": "4ca4c40fc6c5de3ab2e9ff2a5272409386b2134c071a033e2d561f9cf67683be",
+      "bytes": 215666,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-37468339.jpg",
+      "sha256": "ccf199e0ba3b15bf94d0f0557406e14bb4e69219681b5aa5271ae02f3e76b7c4",
+      "bytes": 1312917,
+      "dimensions": [
+        4480,
+        6272
+      ]
+    },
+    {
+      "file": "results/pexels-37468339-cleaned.jpg",
+      "sha256": "51a02af0e418046a8eefa6c9ff9c87c23c89f7c4779e7e0ba7a66b738cdd98b8",
+      "bytes": 190123,
+      "dimensions": [
+        984,
+        1492
+      ]
+    },
+    {
+      "file": "results/pexels-37468339-original-tryon.jpg",
+      "sha256": "63bcebb73b00a691f7313a2acee72e6eac6cf43b9d44e5ad8f7b1827f8611ec8",
+      "bytes": 243850,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-37468339-cleaned-tryon.jpg",
+      "sha256": "cbe9bd41e14c06e603a7c11960a96139a3bfcf29513e2b1eb18a25da098a5f72",
+      "bytes": 244188,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-37468339-comparison.jpg",
+      "sha256": "3de0d69067fd424e04ed73ce03da8da9c4e706792240028f97f6f45551cbd9f6",
+      "bytes": 246529,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-34156905.jpg",
+      "sha256": "afd413aede57319c7667af755b68cd3d33d8f3b7f58daa2e80b067dde5090de1",
+      "bytes": 597569,
+      "dimensions": [
+        3270,
+        4906
+      ]
+    },
+    {
+      "file": "results/pexels-34156905-cleaned.jpg",
+      "sha256": "1be44fdf32d5c79648533cf96a1f8139cfef88fa91aed77f14c9654f1747e930",
+      "bytes": 84229,
+      "dimensions": [
+        1062,
+        984
+      ]
+    },
+    {
+      "file": "results/pexels-34156905-original-tryon.jpg",
+      "sha256": "9d2d2742592c02a78a5ae05a0d6bffdecf7a7c1023974426cf9dbd80404b64fa",
+      "bytes": 231998,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-34156905-cleaned-tryon.jpg",
+      "sha256": "e3c75c6564155f0766590027008e17f5f836fc22c1a3e6de6b7b2f4572e42f25",
+      "bytes": 233348,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-34156905-comparison.jpg",
+      "sha256": "67c25c3b7beb74acf23aad9e561e94e4d2f1d9b8c2d3d03279ae19c0c9f9df99",
+      "bytes": 196439,
+      "dimensions": [
+        1680,
+        680
+      ]
+    },
+    {
+      "file": "garments/pexels-12944791.jpg",
+      "sha256": "d1fd9e17c7b695890b55b5045836105cbff25ad6c54b0754b62edba078c2df8e",
+      "bytes": 3705463,
+      "dimensions": [
+        4000,
+        6000
+      ]
+    },
+    {
+      "file": "results/pexels-12944791-cleaned.jpg",
+      "sha256": "d893dcf0ecd216ac03ff2df4dc4f5d256132d32aa560ba34e4be05b068280c3b",
+      "bytes": 310203,
+      "dimensions": [
+        1304,
+        1519
+      ]
+    },
+    {
+      "file": "results/pexels-12944791-original-tryon.jpg",
+      "sha256": "a9b86bfac9ff7b2f58d1e6d929a451dd8703621d2e6353ce27d83ece12133d2a",
+      "bytes": 269456,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-12944791-cleaned-tryon.jpg",
+      "sha256": "2a62c34f829639a8500d404a29757af63d1775b9d95a0fe66eccabf325d60507",
+      "bytes": 254152,
+      "dimensions": [
+        1200,
+        1600
+      ]
+    },
+    {
+      "file": "results/pexels-12944791-comparison.jpg",
+      "sha256": "dcd15b9d669921293187b6ccf674dc107f5ea53e7a14fbc7e8ead476eec44f61",
+      "bytes": 313140,
+      "dimensions": [
+        1680,
+        680
+      ]
+    }
+  ]
+}

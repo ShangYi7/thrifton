@@ -2,6 +2,27 @@
 
 ## 更新日期：2026-12-11
 
+### 完成 15 組衣服原圖與整理後的真實 A/B，未證明整理後普遍更準
+
+- **現象**：先前只有合成衣服的兩次成功紀錄，不能證明二手衣困難照片先整理就比較準。本輪下載 23 張 Pexels License 候選，選定 15 張、品質拒絕 4 張、人工排除 4 張，固定同一虛構成年人完成 30 次真實 Clothsy 試穿，全部成功產圖；人工目視結果為整理後勝 2 組、平手 9 組、原圖勝 4 組，包含窗簾變假蕾絲、棉花球上肩及毛衣衣身被誤刪等退步案例。
+- **技術細節**：新增離線 `ab_experiment` 指令沿用正式 rembg 與品質檢查、共用 live 帳本和冪等鍵；每輪最多 32 次、API 請求間隔至少 5.1 秒、422 不重試，逐筆保存不含憑證的 HTTP 與延遲紀錄。`TimedLiveClient` 增加可選 request hook，供實驗注入間距，既有煙霧行為維持不變；新增 `scripts/__init__.py` 固定可重用指令的模組名稱。`ab_review` 產生四欄圖、固定區域 CIELAB 色差與圖片 SHA256，所有圖片留在 repo 外。根目錄未追蹤的 `.env` 將 `LIVE_CREDIT_HARD_CAP` 從 6 改為 40，未換帳本；帳戶 98 → 68，本機剩 8。`/compare` 尚無離線匯入契約，接線需求記於報告，未改 UI 或刊登資料。
+- **驗證**：pytest 121 項通過（既有棄用警告 1 項）、ruff check／format、mypy（28 個來源檔）、前端 typecheck／lint／build 全數通過；真實 30 次回圖與 15 張四欄對照圖均已目視。未做 UI 瀏覽器驗收，未 push、部署或發布圖片；版號不變。
+- **修改檔案**：
+  - `CHANGELOG.md`
+  - `backend/scripts/__init__.py`
+  - `backend/scripts/ab_experiment.py`
+  - `backend/scripts/ab_review.py`
+  - `backend/scripts/smoke_live.py`
+  - `backend/tests/test_ab_experiment.py`
+  - `docs/ab-artifacts.json`
+  - `docs/ab-color-measurements.json`
+  - `docs/ab-color-rois.json`
+  - `docs/ab-measurements.json`
+  - `docs/ab-results.md`
+  - `docs/ab-scores.json`
+  - `docs/ab-sources.md`
+  - `docs/plans/2026-12-11-ab-experiment.md`
+
 ### 使用 Gemini Nano Banana 3 自然場景虛構人物照完成兩次真實 Clothsy 試穿
 
 - **現象**：前兩次實測中合成人偶與半身照皆遭 Clothsy 422 `PERSON_PHOTO_REJECTED` 拒絕，未能驗證完整試穿與下載流程。改以 Gemini Nano Banana 3 生成自然真實場景（淺景深）的完全虛構成年人全身照後，第 1 張（明亮客廳場景虛構男性）搭配衣服原圖與整理後衣服各實跑 1 次，**兩次皆試穿成功**（平均延遲 18.58 秒），帳戶額度由 100 降為 98（花費 2 次），本機硬上限剩 4。

@@ -1,0 +1,400 @@
+{
+  "result_roi": {
+    "x0": 0.43,
+    "y0": 0.36,
+    "x1": 0.57,
+    "y1": 0.44
+  },
+  "measurements": [
+    {
+      "id": "pexels-14459666",
+      "reference_median_lab": [
+        53.9795,
+        0.0156,
+        0.0156
+      ],
+      "original": {
+        "median_lab": [
+          68.6279,
+          -0.2031,
+          0.2656
+        ],
+        "delta_e76": 14.65,
+        "result_sha256": "6d86c6c9a4263ce0d3dcf5265f8f881937939c98a9402aa60b198eeb8239eb30"
+      },
+      "cleaned": {
+        "median_lab": [
+          57.3364,
+          0.0469,
+          2.25
+        ],
+        "delta_e76": 4.03,
+        "result_sha256": "5c8d371800e8dc717c9cd58b3a85de2c743e0138878070b977d6c0ac8186c80d"
+      }
+    },
+    {
+      "id": "pexels-26546544",
+      "reference_median_lab": [
+        65.155,
+        -0.5156,
+        25.4062
+      ],
+      "original": {
+        "median_lab": [
+          71.3257,
+          1.75,
+          15.0625
+        ],
+        "delta_e76": 12.26,
+        "result_sha256": "4da400203680467c9caf5f6fe25b1728a68c0332d79f00baac5085d852721c47"
+      },
+      "cleaned": {
+        "median_lab": [
+          66.1957,
+          2.0469,
+          16.7031
+        ],
+        "delta_e76": 9.13,
+        "result_sha256": "ed6a85c950cc2d9146443ccb37133f10d3b84938ae1421616045b15bb79ccac5"
+      }
+    },
+    {
+      "id": "pexels-6046230",
+      "reference_median_lab": [
+        1.4038,
+        0.2812,
+        -0.75
+      ],
+      "original": {
+        "median_lab": [
+          2.3499,
+          -0.6562,
+          0.1875
+        ],
+        "delta_e76": 1.63,
+        "result_sha256": "a2e551aa7172d05614da8e8dd96254010ba42f028a123166fdca89afcceb700c"
+      },
+      "cleaned": {
+        "median_lab": [
+          2.0508,
+          -0.6562,
+          0.1875
+        ],
+        "delta_e76": 1.48,
+        "result_sha256": "6bfcc804a83bdbf0cd3ad6db1842d94720d77be9614480ea54dd0b8f4259ed76"
+      }
+    },
+    {
+      "id": "pexels-37704840",
+      "reference_median_lab": [
+        90.7532,
+        2.1875,
+        2.4062
+      ],
+      "original": {
+        "median_lab": [
+          85.6323,
+          0.875,
+          5.5312
+        ],
+        "delta_e76": 6.14,
+        "result_sha256": "3287dda69ba74da91c6b66d62ddd31bcce8c0841f46313ad2225bea198ffc4c8"
+      },
+      "cleaned": {
+        "median_lab": [
+          84.7961,
+          1.5625,
+          5.6094
+        ],
+        "delta_e76": 6.79,
+        "result_sha256": "caafe3bde18b08141c24ad5e100d13143af537dc32a7e4aa117eb1f5301c9766"
+      }
+    },
+    {
+      "id": "pexels-18186107",
+      "reference_median_lab": [
+        63.1958,
+        2.375,
+        1.3594
+      ],
+      "original": {
+        "median_lab": [
+          59.7961,
+          0.0156,
+          1.1875
+        ],
+        "delta_e76": 4.14,
+        "result_sha256": "87ef651ecd93a9915fb6251ee5e4a6b3afc56f67fee3100abdd9d0cb12ca9ce5"
+      },
+      "cleaned": {
+        "median_lab": [
+          58.2886,
+          0.8281,
+          2.1406
+        ],
+        "delta_e76": 5.2,
+        "result_sha256": "51cfe0e97793e24768464bf719fb2fb62f5ec23dbdc8f2d76724b8ce9c450285"
+      }
+    },
+    {
+      "id": "pexels-22613978",
+      "reference_median_lab": [
+        47.7722,
+        -1.8594,
+        -20.9844
+      ],
+      "original": {
+        "median_lab": [
+          50.6165,
+          -2.1406,
+          -19.75
+        ],
+        "delta_e76": 3.11,
+        "result_sha256": "2d0692c29e17c8bca37c00757baf021085e0020f4a61c1a2f4a0bcbf4451ce38"
+      },
+      "cleaned": {
+        "median_lab": [
+          51.1536,
+          -1.6562,
+          -19.4531
+        ],
+        "delta_e76": 3.72,
+        "result_sha256": "08e93eb37cd3e365dc5f1c19cc8ceec90b2e1ac0f00d68772ab40d491c29e710"
+      }
+    },
+    {
+      "id": "pexels-19895979",
+      "reference_median_lab": [
+        41.1438,
+        0.1562,
+        -8.5469
+      ],
+      "original": {
+        "median_lab": [
+          42.7673,
+          8.2969,
+          2.2031
+        ],
+        "delta_e76": 13.58,
+        "result_sha256": "7411b9d0ae6654e7bb6b7300eecd14c3430f664dde7f41a5bba7307a14b93744"
+      },
+      "cleaned": {
+        "median_lab": [
+          44.9463,
+          6.8438,
+          1.6875
+        ],
+        "delta_e76": 12.8,
+        "result_sha256": "ebc0a88cf70bdfaa904b805297e369fb7a31ae618d7c9fb705c834f8e070d6e1"
+      }
+    },
+    {
+      "id": "pexels-9558761",
+      "reference_median_lab": [
+        62.9578,
+        29.9375,
+        9.2812
+      ],
+      "original": {
+        "median_lab": [
+          52.1606,
+          29.0,
+          9.6562
+        ],
+        "delta_e76": 10.84,
+        "result_sha256": "66d0a4717aa7560b21aa8bc0eb85cc90e529269d7e58c29ae81bc81489a1e090"
+      },
+      "cleaned": {
+        "median_lab": [
+          54.0588,
+          29.1875,
+          9.9062
+        ],
+        "delta_e76": 8.95,
+        "result_sha256": "95be0b41c33b833f71f1dbb63d5bd0ecb44c7a43529b0aa270b897da70fa40e6"
+      }
+    },
+    {
+      "id": "pexels-29995921",
+      "reference_median_lab": [
+        56.2195,
+        43.7812,
+        35.5156
+      ],
+      "original": {
+        "median_lab": [
+          61.4502,
+          36.0938,
+          20.5938
+        ],
+        "delta_e76": 17.58,
+        "result_sha256": "5976aec11de3d8bef44a0b166585c558203990705ffd4a09a490e8e899f66c46"
+      },
+      "cleaned": {
+        "median_lab": [
+          59.0942,
+          36.6094,
+          21.7031
+        ],
+        "delta_e76": 15.83,
+        "result_sha256": "a81e4daddf1a12b5c1b7069173a2a2c284bcecdb7b1405ba563728b1eb8fa9cf"
+      }
+    },
+    {
+      "id": "pexels-27631694",
+      "reference_median_lab": [
+        1.0925,
+        0.0,
+        0.0
+      ],
+      "original": {
+        "median_lab": [
+          3.7109,
+          0.0156,
+          -0.9531
+        ],
+        "delta_e76": 2.79,
+        "result_sha256": "0eb6a592ab301bd7a105421626824dba62e68ef17fe57a1d23486e2f8fbbe70f"
+      },
+      "cleaned": {
+        "median_lab": [
+          4.1931,
+          -0.75,
+          0.2188
+        ],
+        "delta_e76": 3.2,
+        "result_sha256": "99436b00048d32994eee9506c8ee84d1e203239ec7bc594f53a60bf16e12ea37"
+      }
+    },
+    {
+      "id": "pexels-8788679",
+      "reference_median_lab": [
+        64.325,
+        0.0156,
+        0.0
+      ],
+      "original": {
+        "median_lab": [
+          66.2292,
+          -0.1562,
+          0.0156
+        ],
+        "delta_e76": 1.91,
+        "result_sha256": "cd2cafa74194f58d56e16dae2066fb3a60db807f8c64a8781ca540c6fbcb7633"
+      },
+      "cleaned": {
+        "median_lab": [
+          60.7819,
+          -0.1719,
+          0.2656
+        ],
+        "delta_e76": 3.56,
+        "result_sha256": "b41f666a5c433fe2cc9b63c5e4a07418ee1d5df335dc2560a728e2c349f470bb"
+      }
+    },
+    {
+      "id": "pexels-37073368",
+      "reference_median_lab": [
+        47.8027,
+        0.6094,
+        9.0156
+      ],
+      "original": {
+        "median_lab": [
+          69.5312,
+          0.0,
+          0.0
+        ],
+        "delta_e76": 23.53,
+        "result_sha256": "9c166384173bbccf431509824d9914b439fcbe9516ccdbfe4e6e5a4c6e39ba06"
+      },
+      "cleaned": {
+        "median_lab": [
+          65.5029,
+          0.0469,
+          -1.0469
+        ],
+        "delta_e76": 20.37,
+        "result_sha256": "49bd205105008d0f6c6a065ecffafbb1c0001bdf4b14800813a75eb602e76f05"
+      }
+    },
+    {
+      "id": "pexels-37468339",
+      "reference_median_lab": [
+        31.6284,
+        25.8594,
+        -60.7812
+      ],
+      "original": {
+        "median_lab": [
+          30.2856,
+          24.3125,
+          -57.0781
+        ],
+        "delta_e76": 4.23,
+        "result_sha256": "63bcebb73b00a691f7313a2acee72e6eac6cf43b9d44e5ad8f7b1827f8611ec8"
+      },
+      "cleaned": {
+        "median_lab": [
+          28.1799,
+          25.8281,
+          -57.7188
+        ],
+        "delta_e76": 4.61,
+        "result_sha256": "cbe9bd41e14c06e603a7c11960a96139a3bfcf29513e2b1eb18a25da098a5f72"
+      }
+    },
+    {
+      "id": "pexels-34156905",
+      "reference_median_lab": [
+        89.5874,
+        -6.5156,
+        6.5
+      ],
+      "original": {
+        "median_lab": [
+          81.0181,
+          -5.0625,
+          5.5156
+        ],
+        "delta_e76": 8.75,
+        "result_sha256": "9d2d2742592c02a78a5ae05a0d6bffdecf7a7c1023974426cf9dbd80404b64fa"
+      },
+      "cleaned": {
+        "median_lab": [
+          81.0669,
+          -4.75,
+          5.5
+        ],
+        "delta_e76": 8.76,
+        "result_sha256": "e3c75c6564155f0766590027008e17f5f836fc22c1a3e6de6b7b2f4572e42f25"
+      }
+    },
+    {
+      "id": "pexels-12944791",
+      "reference_median_lab": [
+        48.8953,
+        67.4219,
+        33.2656
+      ],
+      "original": {
+        "median_lab": [
+          59.1919,
+          0.6562,
+          8.2188
+        ],
+        "delta_e76": 72.05,
+        "result_sha256": "a9b86bfac9ff7b2f58d1e6d929a451dd8703621d2e6353ce27d83ece12133d2a"
+      },
+      "cleaned": {
+        "median_lab": [
+          45.8557,
+          14.7656,
+          18.4062
+        ],
+        "delta_e76": 54.8,
+        "result_sha256": "2a62c34f829639a8500d404a29757af63d1775b9d95a0fe66eccabf325d60507"
+      }
+    }
+  ]
+}

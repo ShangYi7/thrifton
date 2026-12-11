@@ -11,6 +11,7 @@ import asyncio
 import json
 import logging
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -66,7 +67,13 @@ def describe_result_url(url: str) -> str:
 class TimedLiveClient(LiveClothsyClient):
     """沿用產品 client，只在公開操作外圍量測耗時，包含重試等待。"""
 
-    def __init__(self, settings: Settings, ledger: LiveQuotaLedger) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        ledger: LiveQuotaLedger,
+        *,
+        request_hook: Callable[[httpx.Request], Awaitable[None]] | None = None,
+    ) -> None:
         assert settings.clothsy_api_key is not None
         super().__init__(
             settings.clothsy_api_key.get_secret_value(),
@@ -79,6 +86,8 @@ class TimedLiveClient(LiveClothsyClient):
         # NOTE: 只記方法、路徑樣板、狀態碼和欄位名稱，不記內容，用來比對真實格式與 mock 的差異。
         self.http_log: list[dict[str, object]] = []
         self._client.event_hooks["response"] = [self._record_response]
+        if request_hook is not None:
+            self._client.event_hooks["request"] = [request_hook]
 
     async def _record_response(self, response: httpx.Response) -> None:
         await response.aread()
