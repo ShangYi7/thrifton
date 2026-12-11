@@ -1,0 +1,23 @@
+{
+  "時間": "2026-12-11T06:28:15.486697+00:00",
+  "狀態": "未完成",
+  "原因": "PhotoRejectedError：PERSON_PHOTO_REJECTED",
+  "素材": "自行繪製 CC0 合成人偶與合成衣服；非真人",
+  "延遲": {
+    "upload_ms": 2000.0,
+    "create_ms": 813.0,
+    "poll_http_ms": 0,
+    "total_ms": 2813.0,
+    "poll_with_wait_ms": 0.0
+  },
+  "本次新增已用額度": 0,
+  "本機帳本": {
+    "used": 0,
+    "pending": 0,
+    "refunded": 1,
+    "hard_cap": 6
+  },
+  "硬上限剩餘": 6,
+  "本機結果": null,
+  "注意": "本機餘額不等於 Clothsy 帳戶餘額；pending 仍占上限；重跑相同素材沿用冪等鍵。"
+}
