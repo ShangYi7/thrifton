@@ -1,6 +1,13 @@
 """照片整理與品質檢查的公開入口。"""
 
-from app.imaging.background import BackgroundRemover, RembgRemover, ThresholdRemover, build_remover
+from app.imaging.background import (
+    GarmentEngine,
+    GarmentSegmenter,
+    RembgSegmenter,
+    Segmentation,
+    ThresholdRemover,
+    build_segmenter,
+)
 from app.imaging.io import ImageDecodeError, prepare_photo_for_upload
 from app.imaging.person import (
     Landmark,
@@ -9,12 +16,14 @@ from app.imaging.person import (
     PersonDetectorUnavailable,
     check_person_photo,
 )
-from app.imaging.pipeline import CleanedGarment, clean_garment
+from app.imaging.pipeline import CATALOG_SIZE, CleanedGarment, clean_garment
 from app.imaging.quality import QualityCheck, QualityReport
 
 __all__ = [
-    "BackgroundRemover",
+    "CATALOG_SIZE",
     "CleanedGarment",
+    "GarmentEngine",
+    "GarmentSegmenter",
     "ImageDecodeError",
     "Landmark",
     "MediaPipePersonDetector",
@@ -22,9 +31,10 @@ __all__ = [
     "PersonDetectorUnavailable",
     "QualityCheck",
     "QualityReport",
-    "RembgRemover",
+    "RembgSegmenter",
+    "Segmentation",
     "ThresholdRemover",
-    "build_remover",
+    "build_segmenter",
     "check_person_photo",
     "clean_garment",
     "prepare_photo_for_upload",

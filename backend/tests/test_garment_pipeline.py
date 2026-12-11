@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from app.imaging import ImageDecodeError, QualityReport, ThresholdRemover, clean_garment
+from app.imaging import CATALOG_SIZE, ImageDecodeError, QualityReport, ThresholdRemover, clean_garment
 from app.imaging.io import CLOTHSY_MAX_BYTES, prepare_photo_for_upload
 from tests.conftest import make_garment_photo
 
@@ -40,11 +40,11 @@ def test_clean_photo_passes_and_outputs_white_background(garment_photo: bytes) -
         assert corner.min() > 245, corner
 
 
-def test_crop_tightens_around_garment(garment_photo: bytes) -> None:
-    result = clean_garment(garment_photo, remover)
-    # 衣服佔原圖 70% 寬高，裁切後輸出應明顯小於原圖（1200x1600）的比例範圍
-    assert result.width < 1200 * 0.85
-    assert result.height < 1600 * 0.85
+def test_output_is_fixed_size_catalog_photo(garment_photo: bytes) -> None:
+    # 不論原圖比例，上架照都是同一個 3:4 白底尺寸
+    for photo in (garment_photo, make_garment_photo(size=(1600, 900), boxes=[(500, 100, 600, 700)])):
+        result = clean_garment(photo, remover)
+        assert (result.width, result.height) == CATALOG_SIZE
 
 
 def test_large_photo_is_downscaled_to_1600_long_edge() -> None:
@@ -95,11 +95,22 @@ def test_small_speck_is_not_counted_as_second_garment() -> None:
     assert value == 1
 
 
-def test_garment_cut_off_warns_framing() -> None:
+def test_garment_cut_off_fails_framing() -> None:
     photo = make_garment_photo(size=(1000, 1000), boxes=[(-100, -100, 1300, 1300)])
-    status, _, advice = _check(clean_garment(photo, remover).report, "framing")
-    assert status == "warn"
+    report = clean_garment(photo, remover).report
+    status, _, advice = _check(report, "framing")
+    assert status == "fail"
     assert "cut off" in advice
+    assert not report.ok_to_submit
+    assert report.score <= 40
+
+
+def test_garment_touching_one_edge_warns_framing() -> None:
+    photo = make_garment_photo(size=(1200, 1600), boxes=[(180, 400, 840, 1200)])
+    report = clean_garment(photo, remover).report
+    assert _check(report, "framing")[0] == "warn"
+    assert report.ok_to_submit
+    assert report.score <= 89
 
 
 def test_empty_background_returns_no_image() -> None:

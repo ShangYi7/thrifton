@@ -7,7 +7,16 @@ import { cleanGarment, type CleanResult } from "../../lib/garment";
 import { errorMessage, messages as t } from "../../lib/messages";
 import { explain, listingSchema, request, type Listing } from "../../lib/api";
 
-/** 賣家先確認前後對照與品質，再下載商品照；此頁不建立試穿工作。 */
+const order = { fail: 0, warn: 1, pass: 2 } as const;
+
+/** 失敗項目排最前面，讓賣家先看到要修什麼。 */
+function sortedChecks(result: CleanResult) {
+  return [...result.report.checks].sort(
+    (a, b) => order[a.status] - order[b.status],
+  );
+}
+
+/** 賣家先看把關結果，通過才能刊登（刊登後才能試穿）；此頁不建立試穿工作。 */
 export default function SellerPage() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -153,6 +162,55 @@ export default function SellerPage() {
         <div className="status" role="status" aria-live="polite">
           {error || (busy ? t.busy : "")}
         </div>
+        <section
+          className={`gate-verdict ${result ? (result.report.ok_to_submit ? "cleared" : "stopped") : "idle"}`}
+          aria-labelledby="verdict-title"
+        >
+          <p className="eyebrow" id="verdict-title">
+            {t.verdictTitle}
+          </p>
+          {result ? (
+            <>
+              <div className="gate-headline">
+                <h2>
+                  {result.report.ok_to_submit ? t.reportReady : t.reportRetake}
+                </h2>
+                <span className="gate-score">
+                  <strong>{result.report.score}</strong> / 100
+                </span>
+              </div>
+              <p>
+                {result.report.ok_to_submit
+                  ? t.reportReadyHint
+                  : t.reportRetakeHint}
+              </p>
+              {sortedChecks(result).some(
+                (check) => check.status !== "pass",
+              ) && (
+                <ul className="gate-reasons">
+                  {sortedChecks(result)
+                    .filter((check) => check.status !== "pass")
+                    .map((check) => (
+                      <li key={check.id}>
+                        <span className={`badge ${check.status}`}>
+                          {check.status === "fail" ? t.fail : t.warnings}
+                        </span>
+                        <span>
+                          <strong>
+                            {t.labels[check.id as keyof typeof t.labels] ??
+                              check.label}
+                          </strong>{" "}
+                          {check.advice}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <p>{busy ? t.busy : t.verdictEmpty}</p>
+          )}
+        </section>
         <div className="workbench" aria-busy={busy}>
           <section className="comparison" aria-label={t.pageTitle}>
             <figure>
@@ -187,7 +245,7 @@ export default function SellerPage() {
                 )}
               </div>
             </figure>
-            {result?.image && (
+            {result?.image && result.report.ok_to_submit && (
               <div className="output">
                 <span>
                   {t.dimensions} {result.width} × {result.height} px · {t.size}{" "}
@@ -203,15 +261,8 @@ export default function SellerPage() {
             <h2 id="report-title">{t.report}</h2>
             {result ? (
               <>
-                <div className="score">
-                  <strong>{result.report.score}</strong>
-                  <span>/ 100 {t.score}</span>
-                </div>
-                <p className="verdict">
-                  {result.report.ok_to_submit ? t.reportReady : t.reportRetake}
-                </p>
                 <ul>
-                  {result.report.checks.map((check) => (
+                  {sortedChecks(result).map((check) => (
                     <li key={check.id}>
                       <div className="check-title">
                         <h3>
@@ -239,8 +290,9 @@ export default function SellerPage() {
             <p className="eyebrow">02 / GIVE IT A NEXT CHAPTER</p>
             <h2 id="publish-title">Ready for the rack.</h2>
             <p>
-              Clean the photo first. We save both versions so buyers can see the
-              whole picture.
+              Only photos that clear the check can be listed, so every try-on
+              starts from a photo that works. Buyers see both your photo and the
+              listing photo.
             </p>
           </div>
           <form
@@ -295,8 +347,7 @@ export default function SellerPage() {
             </button>
             {!result?.report.ok_to_submit && (
               <p className="hint">
-                Complete the photo cleanup and quality check to unlock
-                publishing.
+                Clear the pre-flight check to unlock publishing and try-on.
               </p>
             )}
             {published && (

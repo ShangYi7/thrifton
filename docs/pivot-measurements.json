@@ -1,0 +1,658 @@
+{
+  "started": "2026-12-11T08:21:54.414575+00:00",
+  "engine": "cloth_seg",
+  "decisions": [
+    {
+      "id": "pexels-6046230",
+      "sha256": "ed7447e6a0b7352b8fe6aa9e44361065f52a8f7cbfd94a3929962fca78f92495",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "warn",
+            "value": 47.5,
+            "threshold": 100.0,
+            "advice": "The photo is slightly soft. Try again with steadier hands or more light for sharper fabric detail."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 890.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.05,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          },
+          {
+            "id": "garment_recognized",
+            "label": "Garment recognized",
+            "status": "pass",
+            "value": 0.051,
+            "threshold": 0.02,
+            "advice": "The garment model recognizes clothing in this photo."
+          },
+          {
+            "id": "garment_outline",
+            "label": "Clear outline",
+            "status": "pass",
+            "value": 0.99,
+            "threshold": 0.85,
+            "advice": "The garment stands out clearly from the background."
+          },
+          {
+            "id": "garment_intact",
+            "label": "Nothing erased",
+            "status": "pass",
+            "value": 0.99,
+            "threshold": 0.85,
+            "advice": "The whole garment is kept in the cutout."
+          },
+          {
+            "id": "no_extras",
+            "label": "No hanger or props",
+            "status": "warn",
+            "value": 0.052,
+            "threshold": 0.01,
+            "advice": "Something is touching the garment (a prop, stand, rail or hanger) and may show up in the try-on. Check the listing photo; if it does, move the object away and retake."
+          }
+        ],
+        "score": 83,
+        "ok_to_submit": true
+      },
+      "decision": "submitted"
+    },
+    {
+      "id": "pexels-27631694",
+      "sha256": "29a17321a7776bafd635278f92862e210247a9b432171169fe8e7f2f66cceee1",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 582.8,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 3571.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "warn",
+            "value": 0.144,
+            "threshold": 0.15,
+            "advice": "The garment looks small in the frame. Step closer and leave only a little margin around it."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "warn",
+            "value": 1.0,
+            "threshold": 2.0,
+            "advice": "The garment touches one edge of the photo. Leave a small margin on every side if you can."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          },
+          {
+            "id": "garment_recognized",
+            "label": "Garment recognized",
+            "status": "pass",
+            "value": 0.149,
+            "threshold": 0.02,
+            "advice": "The garment model recognizes clothing in this photo."
+          },
+          {
+            "id": "garment_outline",
+            "label": "Clear outline",
+            "status": "fail",
+            "value": 0.31,
+            "threshold": 0.85,
+            "advice": "The garment outline is unclear: fabric-like background (bedding, curtains, patterned walls) or bunched-up cloth blends into the piece. Spread the garment out on a plain surface, keep other textiles out of frame, and include the whole piece."
+          },
+          {
+            "id": "garment_intact",
+            "label": "Nothing erased",
+            "status": "pass",
+            "value": 0.96,
+            "threshold": 0.85,
+            "advice": "The whole garment is kept in the cutout."
+          },
+          {
+            "id": "no_extras",
+            "label": "No hanger or props",
+            "status": "warn",
+            "value": 0.303,
+            "threshold": 0.01,
+            "advice": "Something is touching the garment (a prop, stand, rail or hanger) and may show up in the try-on. Check the listing photo; if it does, move the object away and retake."
+          }
+        ],
+        "score": 40,
+        "ok_to_submit": false
+      },
+      "decision": "blocked"
+    },
+    {
+      "id": "pexels-34156905",
+      "sha256": "afd413aede57319c7667af755b68cd3d33d8f3b7f58daa2e80b067dde5090de1",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "warn",
+            "value": 73.1,
+            "threshold": 100.0,
+            "advice": "The photo is slightly soft. Try again with steadier hands or more light for sharper fabric detail."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 2091.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.165,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          },
+          {
+            "id": "garment_recognized",
+            "label": "Garment recognized",
+            "status": "pass",
+            "value": 0.165,
+            "threshold": 0.02,
+            "advice": "The garment model recognizes clothing in this photo."
+          },
+          {
+            "id": "garment_outline",
+            "label": "Clear outline",
+            "status": "pass",
+            "value": 0.99,
+            "threshold": 0.85,
+            "advice": "The garment stands out clearly from the background."
+          },
+          {
+            "id": "garment_intact",
+            "label": "Nothing erased",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 0.85,
+            "advice": "The whole garment is kept in the cutout."
+          },
+          {
+            "id": "no_extras",
+            "label": "No hanger or props",
+            "status": "warn",
+            "value": 0.017,
+            "threshold": 0.01,
+            "advice": "Something is touching the garment (a prop, stand, rail or hanger) and may show up in the try-on. Check the listing photo; if it does, move the object away and retake."
+          }
+        ],
+        "score": 89,
+        "ok_to_submit": true
+      },
+      "decision": "submitted"
+    },
+    {
+      "id": "pexels-12944791",
+      "sha256": "d1fd9e17c7b695890b55b5045836105cbff25ad6c54b0754b62edba078c2df8e",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 1305.3,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 3999.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.515,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "fail",
+            "value": 3.0,
+            "threshold": 2.0,
+            "advice": "The garment is cut off by the edge of the photo, so the try-on would have to guess its length and sleeves. Step back so the whole piece, including sleeves and hem, is visible."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          },
+          {
+            "id": "garment_recognized",
+            "label": "Garment recognized",
+            "status": "pass",
+            "value": 0.514,
+            "threshold": 0.02,
+            "advice": "The garment model recognizes clothing in this photo."
+          },
+          {
+            "id": "garment_outline",
+            "label": "Clear outline",
+            "status": "fail",
+            "value": 0.31,
+            "threshold": 0.85,
+            "advice": "The garment outline is unclear: fabric-like background (bedding, curtains, patterned walls) or bunched-up cloth blends into the piece. Spread the garment out on a plain surface, keep other textiles out of frame, and include the whole piece."
+          },
+          {
+            "id": "garment_intact",
+            "label": "Nothing erased",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 0.85,
+            "advice": "The whole garment is kept in the cutout."
+          },
+          {
+            "id": "no_extras",
+            "label": "No hanger or props",
+            "status": "pass",
+            "value": 0.001,
+            "threshold": 0.04,
+            "advice": "No hangers or props in the cutout."
+          }
+        ],
+        "score": 40,
+        "ok_to_submit": false
+      },
+      "decision": "blocked"
+    },
+    {
+      "id": "pexels-14459666",
+      "sha256": "963ba7ce7824ca9f2a94975eb3f0d2883a442a64eccf9f8ee9636922e42b2b42",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 156.5,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 4430.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.183,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 2.0,
+            "advice": "The whole garment is in frame."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          },
+          {
+            "id": "garment_recognized",
+            "label": "Garment recognized",
+            "status": "pass",
+            "value": 0.184,
+            "threshold": 0.02,
+            "advice": "The garment model recognizes clothing in this photo."
+          },
+          {
+            "id": "garment_outline",
+            "label": "Clear outline",
+            "status": "fail",
+            "value": 0.72,
+            "threshold": 0.85,
+            "advice": "The garment outline is unclear: fabric-like background (bedding, curtains, patterned walls) or bunched-up cloth blends into the piece. Spread the garment out on a plain surface, keep other textiles out of frame, and include the whole piece."
+          },
+          {
+            "id": "garment_intact",
+            "label": "Nothing erased",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 0.85,
+            "advice": "The whole garment is kept in the cutout."
+          },
+          {
+            "id": "no_extras",
+            "label": "No hanger or props",
+            "status": "pass",
+            "value": 0.0,
+            "threshold": 0.04,
+            "advice": "No hangers or props in the cutout."
+          }
+        ],
+        "score": 40,
+        "ok_to_submit": false
+      },
+      "decision": "blocked"
+    },
+    {
+      "id": "pexels-37073368",
+      "sha256": "9552f99e3adfc65fb74c4cfe2be9e3391fedf9a12b5e3c2935fb44f4e9f21d62",
+      "quality": {
+        "checks": [
+          {
+            "id": "blur",
+            "label": "Sharpness",
+            "status": "pass",
+            "value": 641.7,
+            "threshold": 100.0,
+            "advice": "Sharp enough. Fabric detail is clear."
+          },
+          {
+            "id": "resolution",
+            "label": "Resolution",
+            "status": "pass",
+            "value": 5948.0,
+            "threshold": 800.0,
+            "advice": "Resolution is good."
+          },
+          {
+            "id": "coverage",
+            "label": "Garment coverage",
+            "status": "pass",
+            "value": 0.379,
+            "threshold": 0.15,
+            "advice": "The garment fills the frame well."
+          },
+          {
+            "id": "framing",
+            "label": "Framing",
+            "status": "warn",
+            "value": 1.0,
+            "threshold": 2.0,
+            "advice": "The garment touches one edge of the photo. Leave a small margin on every side if you can."
+          },
+          {
+            "id": "single_garment",
+            "label": "Single garment",
+            "status": "pass",
+            "value": 1.0,
+            "threshold": 1.0,
+            "advice": "One garment detected."
+          },
+          {
+            "id": "garment_recognized",
+            "label": "Garment recognized",
+            "status": "pass",
+            "value": 0.38,
+            "threshold": 0.02,
+            "advice": "The garment model recognizes clothing in this photo."
+          },
+          {
+            "id": "garment_outline",
+            "label": "Clear outline",
+            "status": "fail",
+            "value": 0.24,
+            "threshold": 0.85,
+            "advice": "The garment outline is unclear: fabric-like background (bedding, curtains, patterned walls) or bunched-up cloth blends into the piece. Spread the garment out on a plain surface, keep other textiles out of frame, and include the whole piece."
+          },
+          {
+            "id": "garment_intact",
+            "label": "Nothing erased",
+            "status": "pass",
+            "value": 0.99,
+            "threshold": 0.85,
+            "advice": "The whole garment is kept in the cutout."
+          },
+          {
+            "id": "no_extras",
+            "label": "No hanger or props",
+            "status": "pass",
+            "value": 0.001,
+            "threshold": 0.04,
+            "advice": "No hangers or props in the cutout."
+          }
+        ],
+        "score": 40,
+        "ok_to_submit": false
+      },
+      "decision": "blocked"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "pexels-6046230",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 35843.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    },
+    {
+      "id": "pexels-34156905",
+      "variant": "cleaned",
+      "status": "success",
+      "latency_ms": 39360.0,
+      "failure": null,
+      "http": [
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /images",
+          "HTTP": 201,
+          "欄位": [
+            "expiresAt",
+            "id"
+          ]
+        },
+        {
+          "呼叫": "POST /tryons",
+          "HTTP": 202,
+          "欄位": [
+            "id",
+            "pollUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "pending"
+        },
+        {
+          "呼叫": "GET /tryons/{id}",
+          "HTTP": 200,
+          "欄位": [
+            "id",
+            "resultUrl",
+            "status"
+          ],
+          "status": "success"
+        }
+      ]
+    }
+  ],
+  "account_before": 68,
+  "account_after": 66
+}

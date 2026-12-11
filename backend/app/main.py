@@ -22,13 +22,13 @@ from app.clothsy import ClothsyClient, ClothsyError, build_client
 from app.config import Settings, get_settings
 from app.demo import DemoAwareDetector, mannequin_image
 from app.imaging import (
-    BackgroundRemover,
+    GarmentSegmenter,
     ImageDecodeError,
     MediaPipePersonDetector,
     PersonDetector,
     PersonDetectorUnavailable,
     QualityReport,
-    build_remover,
+    build_segmenter,
     check_person_photo,
     clean_garment,
     prepare_photo_for_upload,
@@ -36,6 +36,7 @@ from app.imaging import (
 from app.listings import Listing, ListingFields, ListingRepository, ListingService
 from app.retention import cleanup_loop
 from app.schema import CleanResponse, HealthResponse, ImageSize, QuotaResponse, TryonResponse
+from app.showcase import ImageKind, ShowcaseStore
 from app.storage import Database, QuotaExceededError, QuotaLedger, TryonCache
 from app.tryon_service import TryonService
 
@@ -47,12 +48,13 @@ SESSION_COOKIE = "thrifton_sid"
 @dataclass
 class Services:
     settings: Settings
-    remover: BackgroundRemover
+    remover: GarmentSegmenter
     person_detector: PersonDetector
     client: ClothsyClient
     quota: QuotaLedger
     tryon: TryonService
     listings: ListingService
+    showcase: ShowcaseStore
 
 
 # ---------- 工具 ----------
@@ -97,7 +99,7 @@ def _quota_response(services: Services, session_id: str) -> QuotaResponse:
 def create_app(
     settings: Settings | None = None,
     *,
-    remover: BackgroundRemover | None = None,
+    remover: GarmentSegmenter | None = None,
     person_detector: PersonDetector | None = None,
     client: ClothsyClient | None = None,
 ) -> FastAPI:
@@ -107,7 +109,7 @@ def create_app(
     clothsy = client or build_client(settings)
     quota = QuotaLedger(db, settings.quota_total, settings.quota_per_session)
     cache = TryonCache(db, settings.cache_ttl_hours * 3600)
-    background_remover = remover or build_remover(settings.garment_remover)
+    background_remover = remover or build_segmenter(settings.garment_remover, settings.rembg_home)
     detector = person_detector or MediaPipePersonDetector(settings.pose_model_path)
     if settings.clothsy_mode == "mock" and person_detector is None:
         detector = DemoAwareDetector(detector)
@@ -125,6 +127,7 @@ def create_app(
             max_wait=settings.clothsy_max_wait_seconds,
         ),
         listings=ListingService(ListingRepository(db), background_remover),
+        showcase=ShowcaseStore(settings.showcase_dir),
     )
 
     @asynccontextmanager
@@ -139,7 +142,7 @@ def create_app(
                 await cleanup
             await clothsy.aclose()
 
-    app = FastAPI(title="ThriftOn API", version="0.2.0", lifespan=lifespan)
+    app = FastAPI(title="ThriftOn API", version="0.3.0", lifespan=lifespan)
     app.state.services = services
     app.add_middleware(
         CORSMiddleware,
@@ -284,6 +287,19 @@ def create_app(
     async def listing_photo(listing_id: str, variant: Literal["original", "cleaned"], request: Request) -> Response:
         listing = await run_in_threadpool(_services(request).listings.get, listing_id)
         return Response(listing.original if variant == "original" else listing.cleaned, media_type="image/jpeg")
+
+    @app.get("/showcase")
+    async def showcase(request: Request) -> dict[str, object]:
+        store = _services(request).showcase
+        if not store.configured:
+            return {"configured": False, "items": []}
+        data = await run_in_threadpool(store.load)
+        return {"configured": True, **data.model_dump()}
+
+    @app.get("/showcase/{item_id}/{kind}")
+    async def showcase_image(item_id: str, kind: ImageKind, request: Request) -> Response:
+        image = await run_in_threadpool(_services(request).showcase.image, item_id, kind)
+        return Response(image, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
     @app.get("/demo/mannequin")
     async def demo_mannequin() -> Response:

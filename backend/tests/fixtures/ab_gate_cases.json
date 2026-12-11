@@ -1,0 +1,20 @@
+{
+  "說明": "A/B 實驗 15 張 Pexels 衣服照的把關預期。圖片不進 Git，只記檔名；目錄由 THRIFTON_AB_GARMENTS 指定。ab 欄位是 docs/ab-scores.json 的原圖／整理後總分（滿分 8）。must_fail／must_warn 是至少要出現的檢查 id。",
+  "cases": [
+    {"id": "pexels-14459666", "ab": [4, 4], "cloth_seg": {"verdict": "retake", "must_fail": ["garment_outline"]}, "u2net": {"verdict": "retake", "must_fail": ["garment_intact"]}, "why": "衣架斜桿橫過衣服，衣服遮罩吃進牆面陰影；兩版試穿都把衣架變成肩帶"},
+    {"id": "pexels-26546544", "ab": [8, 8], "cloth_seg": {"verdict": "pass", "must_warn": ["no_extras"]}, "u2net": {"verdict": "retake", "must_fail": ["no_extras"]}, "why": "立架貼著衣服下襬；舊方法會把立架切進去"},
+    {"id": "pexels-6046230", "ab": [8, 7], "cloth_seg": {"verdict": "pass"}, "u2net": {"verdict": "retake", "must_fail": ["no_extras"]}, "why": "小而黑的吊掛衣服；舊方法留下電線細長黑片"},
+    {"id": "pexels-37704840", "ab": [7, 7], "cloth_seg": {"verdict": "retake", "must_fail": ["garment_recognized"]}, "u2net": {"verdict": "retake", "must_fail": ["garment_recognized"]}, "why": "誤攔：強日照木地板平放，衣服模型認不出衣服；A/B 兩版其實都 7 分"},
+    {"id": "pexels-18186107", "ab": [8, 8], "cloth_seg": {"verdict": "pass"}, "u2net": {"verdict": "pass"}, "why": "乾淨對照"},
+    {"id": "pexels-22613978", "ab": [8, 8], "cloth_seg": {"verdict": "pass"}, "u2net": {"verdict": "pass"}, "why": "乾淨對照"},
+    {"id": "pexels-19895979", "ab": [7, 7], "cloth_seg": {"verdict": "pass"}, "u2net": {"verdict": "pass"}, "why": "長版上衣，衣架掛鉤會被衣服模型去掉"},
+    {"id": "pexels-9558761", "ab": [7, 8], "cloth_seg": {"verdict": "pass"}, "u2net": {"verdict": "pass"}, "why": "側掛粉色上衣"},
+    {"id": "pexels-29995921", "ab": [7, 7], "cloth_seg": {"verdict": "pass"}, "u2net": {"verdict": "pass"}, "why": "欄杆遮住上緣；兩次預測把同一件標成上衣／連身，不可算成兩件"},
+    {"id": "pexels-27631694", "ab": [6, 5], "cloth_seg": {"verdict": "retake", "must_fail": ["garment_outline"]}, "u2net": {"verdict": "retake", "must_fail": ["garment_intact", "no_extras"]}, "why": "葉形窗簾被當成衣服"},
+    {"id": "pexels-8788679", "ab": [6, 7], "cloth_seg": {"verdict": "pass", "must_warn": ["framing"]}, "u2net": {"verdict": "pass", "must_warn": ["framing"]}, "why": "漏抓：立架白桿直直穿過衣服正面，兩個模型都把它算成衣服；只抓到下襬被裁切"},
+    {"id": "pexels-37073368", "ab": [3, 3], "cloth_seg": {"verdict": "retake", "must_fail": ["garment_outline"]}, "u2net": {"verdict": "retake", "must_fail": ["garment_intact"]}, "why": "皺成一團，床單被當成衣服"},
+    {"id": "pexels-37468339", "ab": [8, 8], "cloth_seg": {"verdict": "pass"}, "u2net": {"verdict": "pass"}, "why": "乾淨對照"},
+    {"id": "pexels-34156905", "ab": [7, 6], "cloth_seg": {"verdict": "pass", "must_warn": ["no_extras"]}, "u2net": {"verdict": "pass", "must_warn": ["no_extras"]}, "why": "棉花枝貼著衣服；只給警告不擋，棉花球本身仍被衣服模型算進衣服"},
+    {"id": "pexels-12944791", "ab": [6, 4], "cloth_seg": {"verdict": "retake", "must_fail": ["framing", "garment_outline"]}, "u2net": {"verdict": "retake", "must_fail": ["garment_intact"]}, "why": "只拍到上半部被裁切；舊方法刪掉紅色衣身仍拿 100 分"}
+  ]
+}

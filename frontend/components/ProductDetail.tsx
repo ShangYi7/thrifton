@@ -99,8 +99,8 @@ export function ProductDetail({ id }: { id: string }) {
           <a className="button wide" href="#try-on">
             Try it on me ↗
           </a>
-          <Link className="text-link" href={`/compare?listing=${listing.id}`}>
-            Compare original vs. cleaned try-on ↗
+          <Link className="text-link" href="/compare">
+            See what the pre-flight check catches ↗
           </Link>
           <p className="hint">
             Local prototype. No checkout, no purchase and no real virtual

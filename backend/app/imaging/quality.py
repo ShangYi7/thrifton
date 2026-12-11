@@ -31,6 +31,10 @@ PERSON_RES_WARN = 1024
 COVERAGE_FAIL = 0.05
 COVERAGE_WARN = 0.15
 
+# 分數上限：有失敗項目時最高 40 分（建議重拍），只有警告時最高 89 分
+SCORE_FAIL_CAP = 40
+SCORE_WARN_CAP = 89
+
 # 連通區域：小於整張 1% 或小於最大區域 20% 的視為雜訊（衣架、標籤、灰塵）
 COMPONENT_MIN_IMAGE_FRACTION = 0.01
 COMPONENT_MIN_RELATIVE = 0.20
@@ -58,6 +62,12 @@ class QualityReport(BaseModel):
     def from_checks(cls, checks: list[QualityCheck]) -> QualityReport:
         weights = {"pass": 1.0, "warn": 0.5, "fail": 0.0}
         score = round(100 * sum(weights[c.status] for c in checks) / len(checks)) if checks else 0
+        # NOTE: 任何一項失敗都代表會浪費一次試穿額度，分數不能因其他項目都通過而看起來很高
+        # （A/B 中衣身被刪的照片曾拿 100 分）。失敗封頂 SCORE_FAIL_CAP，只有警告封頂 SCORE_WARN_CAP。
+        if any(c.status == "fail" for c in checks):
+            score = min(score, SCORE_FAIL_CAP)
+        elif any(c.status == "warn" for c in checks):
+            score = min(score, SCORE_WARN_CAP)
         return cls(checks=checks, score=score, ok_to_submit=all(c.status != "fail" for c in checks))
 
 
@@ -177,12 +187,16 @@ def check_coverage(fraction: float) -> QualityCheck:
 
 
 def check_framing(touching_edges: int) -> QualityCheck:
-    """衣服碰到 2 個以上的畫面邊緣，代表很可能被切掉。"""
+    """衣服碰到 2 個以上的畫面邊緣代表被切掉（試穿會猜不到衣長袖長）；碰到 1 邊先提醒。"""
     if touching_edges >= 2:
-        status: Status = "warn"
+        status: Status = "fail"
         advice = (
-            "Part of the garment may be cut off. Step back so the whole piece, including sleeves and hem, is visible."
+            "The garment is cut off by the edge of the photo, so the try-on would have to guess its length "
+            "and sleeves. Step back so the whole piece, including sleeves and hem, is visible."
         )
+    elif touching_edges == 1:
+        status = "warn"
+        advice = "The garment touches one edge of the photo. Leave a small margin on every side if you can."
     else:
         status = "pass"
         advice = "The whole garment is in frame."

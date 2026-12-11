@@ -6,8 +6,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.imaging.background import GarmentEngine
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -47,14 +49,25 @@ class Settings(BaseSettings):
     # 上傳限制（防止吃爆記憶體）
     max_upload_mb: float = Field(default=15.0, gt=0, le=50)
 
-    # 去背引擎：rembg（正式）或 threshold（純色背景的開發／測試用替代品，不需下載模型）
-    garment_remover: Literal["rembg", "threshold"] = "rembg"
+    # 衣服分割引擎：cloth_seg（正式，衣服語意分割）、u2net（舊的通用去背，保留作對照）
+    # 或 threshold（純色背景的開發／測試用替代品，不需下載模型）
+    garment_remover: GarmentEngine = "cloth_seg"
+    # rembg 模型目錄（每個模型約 170MB）；未設定時用 rembg 預設的使用者目錄
+    rembg_home: str | None = None
+    # 離線唯讀展示資料夾（scripts/build_showcase.py 產生，放在 repo 外）；未設定時 /compare 顯示未設定
+    showcase_dir: str | None = None
     # MediaPipe Pose Landmarker 模型檔路徑（.task）
     pose_model_path: str = "models/pose_landmarker_lite.task"
 
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     # 本機 http 開發時關掉 Secure cookie；正式環境一定要 true
     session_cookie_secure: bool = False
+
+    @field_validator("garment_remover", mode="before")
+    @classmethod
+    def _legacy_remover_name(cls, value: object) -> object:
+        # NOTE: 0.2 以前的 `.env` 寫 GARMENT_REMOVER=rembg 代表 u2net 去背；保留對照行為，不默默升級。
+        return "u2net" if value == "rembg" else value
 
     @model_validator(mode="after")
     def _require_key_in_live_mode(self) -> Settings:

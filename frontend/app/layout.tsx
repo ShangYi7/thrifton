@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </Link>
           <div>
             <Link href="/">The edit</Link>
-            <Link href="/compare">The experiment</Link>
+            <Link href="/compare">The check</Link>
             <Link className="nav-sell" href="/sell">
               Sell a piece ↗
             </Link>

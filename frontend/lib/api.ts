@@ -109,3 +109,48 @@ export function price(cents: number): string {
     currency: "USD",
   }).format(cents / 100);
 }
+
+const showcaseCheck = z.object({
+  id: z.string(),
+  label: z.string(),
+  status: z.enum(["pass", "warn", "fail"]),
+  advice: z.string(),
+});
+export const imageKinds = [
+  "original",
+  "catalog",
+  "tryon-original",
+  "tryon-cleaned",
+  "tryon-pivot",
+] as const;
+const showcaseItem = z.object({
+  id: z.string().regex(/^pexels-\d{1,12}$/),
+  author: z.string(),
+  source_url: z.string().url().startsWith("https://www.pexels.com/"),
+  gate: z.enum(["pass", "retake"]),
+  score: z.number(),
+  checks: z.array(showcaseCheck),
+  ab: z.object({
+    original: z.number(),
+    cleaned: z.number(),
+    verdict: z.string(),
+  }),
+  pivot: z.object({
+    status: z.enum(["blocked", "submitted", "not_retested"]),
+    score: z.number().nullable(),
+    verdict: z.string().nullable(),
+  }),
+  note: z.string(),
+  images: z.array(z.enum(imageKinds)),
+});
+export const showcaseSchema = z.union([
+  z.object({ configured: z.literal(false), items: z.array(z.never()) }),
+  z.object({
+    configured: z.literal(true),
+    generated: z.string(),
+    license: z.string(),
+    items: z.array(showcaseItem),
+  }),
+]);
+export type ShowcaseItem = z.infer<typeof showcaseItem>;
+export type ImageKind = (typeof imageKinds)[number];

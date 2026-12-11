@@ -1,5 +1,65 @@
 # Changelog
 
+## 更新日期：2026-12-11（v0.3.0）
+
+### 轉向：試穿前把關攔下會失敗的衣服照，通過的才輸出白底上架照
+
+- **現象**：A/B 顯示整理後 2 勝 9 平 4 敗，而且舊去背會留下衣架、把窗簾和棉花球切進來，甚至刪掉衣身仍拿 100 分。現在賣家上傳後先看把關結果，會失敗的照片在花額度前就建議重拍並說明原因；通過的照片輸出固定 1200×1600 白底置中上架照，才能刊登給買家試穿。A/B 的 15 張中攔下 5 張（含 1 張誤攔 37704840），漏抓 8788679 的掛桿。指定的 6 組重測中 4 組被攔下省下 4 次額度，送出的 2 組仍輸給原圖（0 勝 0 平 2 敗）；帳戶 68 → 66，本機硬上限剩 6，未調高上限。`/compare` 改為不花額度的離線唯讀展示。
+- **技術細節**：
+  - `app/imaging/background.py` 改成 `GarmentSegmenter` 協定與 `Segmentation` 結果：`RembgSegmenter` 同時跑 `u2net_cloth_seg`（全圖＋主體外框外擴 25% 裁切，取聯集）與 `u2net`，`cutout` 依設定取衣服遮罩或舊的主體遮罩；類別面積只算不重疊像素，避免同一件衣服被兩次預測標成不同類別而算成兩件。`ThresholdRemover` 沒有衣服模型，不做完整性檢查。
+  - 新增 `app/imaging/integrity.py`：比對衣服與主體遮罩，產生 `garment_recognized`、`garment_outline`（衣服遮罩有 15% 以上不在主體上）、`garment_intact`（切出區域少於衣服 85%）、`no_extras`（非衣服像素 ≥ 4% 或細長物橫過衣服凸包為失敗；≥ 1% 或有物件貼著衣服、不在頂端掛鉤位置為警告）。認不出衣服時只回報該項。
+  - `app/imaging/quality.py`：任一失敗分數封頂 40、只有警告封頂 89；`framing` 碰 2 邊以上改為失敗、1 邊警告。`app/imaging/pipeline.py`：件數加入衣服類別數，輸出改為 `compose_catalog` 固定 3:4 畫布、留白 8%、置中。
+  - `app/config.py`：`GARMENT_REMOVER` 改為 `cloth_seg|u2net|threshold`（預設 `cloth_seg`，舊值 `rembg` 對應 `u2net`），新增 `REMBG_HOME`、`SHOWCASE_DIR`。模型放在 `G:/temp/thrifton-models`。
+  - 新增 `app/showcase.py` 與 `GET /showcase`、`GET /showcase/{id}/{kind}`：只讀營運方指定資料夾，編號白名單格式、種類固定、必須列在 manifest，路徑解析後再確認仍在資料夾內；未設定回 `configured=false`，資料損毀回 503。
+  - `scripts/ab_experiment.py` 抽出 `submit_once` 共用付費送出；新增 `scripts/pivot_retest.py`（只送把關通過的上架照，上限 12 次，重跑不重送）與 `scripts/build_showcase.py`。
+  - 前端：`/sell` 在照片前顯示把關卡片與原因，未通過不能下載上架照或刊登；`/compare` 改為 Stopped／Cleared 離線展示；導覽與商品頁連結改指向把關展示；新增 check 標籤文字。
+  - 測試：`tests/test_ab_gate.py` 用 15 張 A/B 照片（`tests/fixtures/ab_gate_cases.json` 只存檔名與預期）在兩種模式各跑一次，沒有圖片或模型時跳過；修之前在 93c67ff 舊流程下 5 張不符。新增 `test_integrity.py`（合成遮罩重現衣身被刪、衣架、道具、窗簾、多類別、上架照置中留白）、`test_showcase.py`、重測腳本不送攔下照片的測試。
+- **驗證**：pytest 170 項通過（含 30 項真實照片把關，既有棄用警告 1 項）、ruff check／format --check、mypy（app、scripts，33 個來源檔）、前端 typecheck／lint／build 全數通過。以本機 Chrome（playwright-core）實際操作 `/sell` 與 `/compare` 的 1440 與 390px，無水平溢出、無 console error，截圖存於 `docs/screenshots/pivot-*.png`。根目錄未追蹤的 `.env` 改為 `GARMENT_REMOVER=cloth_seg` 並加上 `REMBG_HOME`、`SHOWCASE_DIR`。未 push、未部署。`u2net_cloth_seg` 權重的商用授權尚未確認。
+- **修改檔案**：
+  - `.env.example`
+  - `CHANGELOG.md`
+  - `README.md`
+  - `backend/app/config.py`
+  - `backend/app/imaging/__init__.py`
+  - `backend/app/imaging/background.py`
+  - `backend/app/imaging/integrity.py`
+  - `backend/app/imaging/pipeline.py`
+  - `backend/app/imaging/quality.py`
+  - `backend/app/listings.py`
+  - `backend/app/main.py`
+  - `backend/app/showcase.py`
+  - `backend/pyproject.toml`
+  - `backend/scripts/ab_experiment.py`
+  - `backend/scripts/build_showcase.py`
+  - `backend/scripts/pivot_retest.py`
+  - `backend/tests/fixtures/ab_gate_cases.json`
+  - `backend/tests/test_ab_experiment.py`
+  - `backend/tests/test_ab_gate.py`
+  - `backend/tests/test_garment_pipeline.py`
+  - `backend/tests/test_integrity.py`
+  - `backend/tests/test_showcase.py`
+  - `docs/pivot-measurements.json`
+  - `docs/pivot-results.md`
+  - `docs/screenshots/pivot-compare-cleared-1440.png`
+  - `docs/screenshots/pivot-compare-cleared-390.png`
+  - `docs/screenshots/pivot-compare-stopped-1440.png`
+  - `docs/screenshots/pivot-compare-stopped-390.png`
+  - `docs/screenshots/pivot-sell-cleared-1440.png`
+  - `docs/screenshots/pivot-sell-cleared-390.png`
+  - `docs/screenshots/pivot-sell-retake-1440.png`
+  - `docs/screenshots/pivot-sell-retake-390.png`
+  - `docs/showcase-items.json`
+  - `frontend/app/compare/page.tsx`
+  - `frontend/app/globals.css`
+  - `frontend/app/layout.tsx`
+  - `frontend/app/page.tsx`
+  - `frontend/app/sell/page.tsx`
+  - `frontend/components/ProductDetail.tsx`
+  - `frontend/lib/api.ts`
+  - `frontend/lib/messages.ts`
+  - `frontend/package-lock.json`
+  - `frontend/package.json`
+
 ## 更新日期：2026-12-11
 
 ### 完成 15 組衣服原圖與整理後的真實 A/B，未證明整理後普遍更準

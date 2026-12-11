@@ -98,3 +98,65 @@ async def test_paid_calls_respect_cap_quality_and_422(
         saved = (tmp_path / "report.json").read_text(encoding="utf-8")
         assert "Do not retain upstream text" not in saved
         assert "clothsy_dummy_test_only" not in saved
+
+
+async def test_pivot_retest_never_submits_blocked_photos(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from scripts import pivot_retest
+
+    root = tmp_path / "ab"
+    (root / "pivot").mkdir(parents=True)
+    (tmp_path / "synthetic").mkdir()
+    (tmp_path / "synthetic" / "person-01-living-room.jpg").write_bytes(mannequin_image())
+    (root / "pivot" / "pexels-2-catalog.jpg").write_bytes(garment_image())
+    monkeypatch.setattr(pivot_retest, "REPORT", tmp_path / "pivot.json")
+
+    async def fake_account(settings: Settings, pacer: ab_experiment.RequestPacer) -> int:
+        return 68
+
+    async def no_wait(self: ab_experiment.RequestPacer, request: httpx.Request) -> None:
+        pass
+
+    monkeypatch.setattr(pivot_retest, "account", fake_account)
+    monkeypatch.setattr(ab_experiment.RequestPacer, "wait", no_wait)
+    uploads: list[str] = []
+    creates: list[str] = []
+    original_client = httpx.AsyncClient
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/images"):
+            uploads.append(request.url.path)
+            return httpx.Response(201, json={"id": "img_fake"})
+        creates.append(request.url.path)
+        return httpx.Response(422, json={"code": "GARMENT_REJECTED", "error": "upstream text"})
+
+    def fake_client(*args: object, **kwargs: object) -> httpx.AsyncClient:
+        return original_client(
+            transport=httpx.MockTransport(respond),
+            base_url="https://api.clothsyai.fabricvton.com/api/v1/",
+        )
+
+    monkeypatch.setattr(httpx, "AsyncClient", fake_client)
+    blocked = QualityReport(checks=[], score=40, ok_to_submit=False)
+    passed = QualityReport(checks=[], score=100, ok_to_submit=True)
+    report = pivot_retest.PivotReport(
+        started="test",
+        engine="cloth_seg",
+        decisions=[
+            pivot_retest.Decision(id="pexels-1", sha256="a", quality=blocked, decision="blocked"),
+            pivot_retest.Decision(id="pexels-2", sha256="b", quality=passed, decision="submitted"),
+        ],
+    )
+    settings = Settings(
+        _env_file=None,
+        clothsy_api_key=SecretStr("clothsy_dummy_test_only"),
+        live_credit_db_path=str(tmp_path / "quota.db"),
+    )
+    await pivot_retest.execute(root, report, settings)
+    # 只有通過的那張上傳（人物＋衣服兩張）並建立一次
+    assert len(uploads) == 2
+    assert len(creates) == 1
+    assert [attempt.id for attempt in report.attempts] == ["pexels-2"]
+    assert report.attempts[0].failure == "PhotoRejectedError:GARMENT_REJECTED"
+    # 再跑一次不重送
+    await pivot_retest.execute(root, report, settings)
+    assert len(creates) == 1

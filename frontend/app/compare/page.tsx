@@ -1,44 +1,148 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   explain,
-  listingSchema,
-  pageSchema,
   request,
-  type Listing,
+  showcaseSchema,
+  type ImageKind,
+  type ShowcaseItem,
 } from "../../lib/api";
-import { TryOnPanel } from "../../components/TryOnPanel";
+import { messages as t } from "../../lib/messages";
 
-/** 比較結果保留各自成功狀態與延遲，live 時仍沿用同一個回應契約。 */
+type Data = { license: string; items: ShowcaseItem[] };
+type Filter = "retake" | "pass";
+
+/** 只顯示 manifest 有的圖；沒有的格子保留同樣比例，避免卡片高度跳動。 */
+function Photo({
+  item,
+  kind,
+  caption,
+}: {
+  item: ShowcaseItem;
+  kind: ImageKind;
+  caption: string;
+}) {
+  const available = item.images.includes(kind);
+  return (
+    <figure>
+      {available ? (
+        <div className="showcase-photo">
+          <Image
+            src={`/api/showcase/${item.id}/${kind}`}
+            alt={`${caption} for ${item.id}`}
+            fill
+            unoptimized
+            sizes="(max-width: 1000px) 30vw, 15vw"
+          />
+        </div>
+      ) : (
+        <div className="showcase-photo missing">Not generated</div>
+      )}
+      <figcaption>{caption}</figcaption>
+    </figure>
+  );
+}
+
+function Card({ item }: { item: ShowcaseItem }) {
+  const stopped = item.gate === "retake";
+  const issues = item.checks.filter((check) => check.status !== "pass");
+  const retest =
+    item.pivot.status === "blocked"
+      ? "Stopped at the gate. 1 credit saved."
+      : item.pivot.status === "submitted"
+        ? `Sent. Scored ${item.pivot.score ?? "?"}/8. ${item.pivot.verdict ?? ""}`
+        : "Not part of the retest.";
+  return (
+    <article className="showcase-card">
+      <header>
+        <h2>{item.id}</h2>
+        <span className={`badge ${stopped ? "fail" : "pass"}`}>
+          {stopped ? "Retake" : "Cleared"} · {item.score}/100
+        </span>
+      </header>
+      <div className="showcase-images">
+        <Photo item={item} kind="original" caption="Seller photo" />
+        <Photo
+          item={item}
+          kind="catalog"
+          caption={stopped ? "Listing photo (not sent)" : "Listing photo"}
+        />
+        <Photo
+          item={item}
+          kind={
+            item.images.includes("tryon-pivot")
+              ? "tryon-pivot"
+              : "tryon-original"
+          }
+          caption={
+            item.images.includes("tryon-pivot")
+              ? "Try-on from listing photo (retest)"
+              : "Recorded try-on from the raw photo"
+          }
+        />
+      </div>
+      {issues.length > 0 && (
+        <ul aria-label="Check results">
+          {issues.map((check) => (
+            <li key={check.id}>
+              <span className={`badge ${check.status}`}>
+                {check.status === "fail" ? "Retake" : "Check"}
+              </span>
+              <span>
+                <strong>
+                  {t.labels[check.id as keyof typeof t.labels] ?? check.label}
+                </strong>{" "}
+                {check.advice}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <dl>
+        <dt>Why</dt>
+        <dd>{item.note}</dd>
+        <dt>A/B run</dt>
+        <dd>
+          Raw photo {item.ab.original}/8 · old cleanup {item.ab.cleaned}/8.{" "}
+          {item.ab.verdict}
+        </dd>
+        <dt>Retest</dt>
+        <dd>{retest}</dd>
+      </dl>
+      <p className="showcase-credit">
+        Photo by {item.author} on{" "}
+        <a href={item.source_url} target="_blank" rel="noreferrer">
+          Pexels ↗
+        </a>
+      </p>
+    </article>
+  );
+}
+
+/** 離線唯讀展示：重播已記錄的結果，不呼叫試穿、不花額度。 */
 export default function ComparePage() {
-  const [items, setItems] = useState<Listing[]>([]);
-  const [selected, setSelected] = useState<Listing | null>(null);
+  const [data, setData] = useState<Data | null>(null);
+  const [configured, setConfigured] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
-  const [offset, setOffset] = useState(0);
-  const [total, setTotal] = useState(0);
   const [reload, setReload] = useState(0);
+  const [filter, setFilter] = useState<Filter>("retake");
+
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
       try {
-        const data = await request(
-          `/listings?limit=48&offset=${offset}`,
-          pageSchema,
-          { signal: controller.signal },
-        );
+        const body = await request("/showcase", showcaseSchema, {
+          signal: controller.signal,
+        });
         if (controller.signal.aborted) return;
-        setItems(data.items);
-        setTotal(data.total);
-        const id = new URLSearchParams(window.location.search).get("listing");
-        const detail =
-          id && offset === 0
-            ? await request(`/listings/${id}`, listingSchema, {
-                signal: controller.signal,
-              })
-            : data.items[0];
-        if (!controller.signal.aborted) setSelected(detail ?? null);
+        if (body.configured) {
+          setData({ license: body.license, items: body.items });
+        } else {
+          setConfigured(false);
+        }
       } catch (failure: unknown) {
         if (!controller.signal.aborted) setError(explain(failure));
       } finally {
@@ -47,28 +151,42 @@ export default function ComparePage() {
     }
     void load();
     return () => controller.abort();
-  }, [reload, offset]);
+  }, [reload]);
+
+  const stopped = data?.items.filter((item) => item.gate === "retake") ?? [];
+  const cleared = data?.items.filter((item) => item.gate === "pass") ?? [];
+  const retested =
+    data?.items.filter((item) => item.pivot.status !== "not_retested") ?? [];
+  const saved = retested.filter(
+    (item) => item.pivot.status === "blocked",
+  ).length;
+  const sent = retested.filter((item) => item.pivot.status === "submitted");
+  const wins = sent.filter(
+    (item) => (item.pivot.score ?? 0) > item.ab.original,
+  ).length;
+  const shown = filter === "retake" ? stopped : cleared;
+
   return (
     <main>
       <header className="page-heading">
-        <p className="eyebrow">THE PHOTO EXPERIMENT</p>
+        <p className="eyebrow">THE PRE-FLIGHT CHECK</p>
         <h1>
-          Same piece.
+          Stopped before
           <br />
-          <em>A different starting point.</em>
+          <em>a credit was spent.</em>
         </h1>
         <p>
-          Original input vs. cleaned input. One person, one garment, two
-          measured outcomes.
+          A read-only replay of 15 recorded stock photos. Nothing on this page
+          calls the try-on service.
         </p>
       </header>
       {busy ? (
         <div className="empty" role="status">
-          Loading pieces…
+          Loading the recorded run…
         </div>
       ) : error ? (
         <div className="empty">
-          <h2>Comparison could not load</h2>
+          <h2>The showcase could not load</h2>
           <p role="alert">{error}</p>
           <button
             onClick={() => {
@@ -79,60 +197,69 @@ export default function ComparePage() {
           >
             Retry
           </button>
-          <Link href="/">Browse collection</Link>
         </div>
-      ) : !selected ? (
+      ) : !configured || !data ? (
         <div className="empty">
-          <h2>No pieces to compare yet.</h2>
-          <Link href="/sell">List a piece first ↗</Link>
+          <h2>The offline showcase isn&apos;t set up on this server.</h2>
+          <p>
+            The operator can build it with scripts/build_showcase.py and set
+            SHOWCASE_DIR.
+          </p>
+          <Link href="/sell">Check your own photo ↗</Link>
+        </div>
+      ) : data.items.length === 0 ? (
+        <div className="empty">
+          <h2>No recorded photos yet.</h2>
+          <Link href="/sell">Check your own photo ↗</Link>
         </div>
       ) : (
         <>
-          <div className="compare-selector">
-            <label htmlFor="piece">Choose a piece</label>
-            <select
-              id="piece"
-              value={selected.id}
-              onChange={(event) =>
-                setSelected(
-                  items.find((item) => item.id === event.target.value) ?? null,
-                )
-              }
+          <section className="showcase-stats" aria-label="Summary">
+            <div>
+              <strong>
+                {stopped.length} of {data.items.length}
+              </strong>
+              <span>photos stopped before try-on</span>
+            </div>
+            <div>
+              <strong>{saved}</strong>
+              <span>
+                credits saved in the retest of {retested.length} photos
+              </span>
+            </div>
+            <div>
+              <strong>
+                {wins} of {sent.length}
+              </strong>
+              <span>
+                sent listing photos beat the recorded raw-photo try-on
+              </span>
+            </div>
+          </section>
+          <div
+            className="segmented showcase-filter"
+            role="group"
+            aria-label="Filter photos"
+          >
+            <button
+              aria-pressed={filter === "retake"}
+              onClick={() => setFilter("retake")}
             >
-              {!items.some((item) => item.id === selected.id) && (
-                <option value={selected.id}>{selected.title}</option>
-              )}
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.title}
-                </option>
-              ))}
-            </select>
-            <span className="hint">Mock simulation, not a benchmark.</span>
-            {total > 48 && (
-              <div className="pagination">
-                <button
-                  disabled={!offset}
-                  onClick={() => {
-                    setBusy(true);
-                    setOffset(Math.max(0, offset - 48));
-                  }}
-                >
-                  Previous pieces
-                </button>
-                <button
-                  disabled={offset + 48 >= total}
-                  onClick={() => {
-                    setBusy(true);
-                    setOffset(offset + 48);
-                  }}
-                >
-                  Next pieces
-                </button>
-              </div>
-            )}
+              Stopped ({stopped.length})
+            </button>
+            <button
+              aria-pressed={filter === "pass"}
+              onClick={() => setFilter("pass")}
+            >
+              Cleared ({cleared.length})
+            </button>
           </div>
-          <TryOnPanel key={selected.id} listing={selected} compare />
+          <div className="showcase-grid">
+            {shown.map((item) => (
+              <Card key={item.id} item={item} />
+            ))}
+          </div>
+          <p className="hint">{data.license}</p>
         </>
       )}
     </main>

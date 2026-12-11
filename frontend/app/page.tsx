@@ -59,7 +59,7 @@ export default function HomePage() {
         <p>
           Better photos. Less guesswork. <em>More second chances.</em>
         </p>
-        <Link href="/compare">See the photo experiment ↗</Link>
+        <Link href="/compare">See what the check catches ↗</Link>
       </div>
       <Collection />
     </main>

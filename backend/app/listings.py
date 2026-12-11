@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from app.imaging import BackgroundRemover, clean_garment, prepare_photo_for_upload
+from app.imaging import GarmentSegmenter, clean_garment, prepare_photo_for_upload
 from app.storage import Database
 
 
@@ -83,7 +83,7 @@ class ListingRepository:
 
 
 class ListingService:
-    def __init__(self, repository: ListingRepository, remover: BackgroundRemover) -> None:
+    def __init__(self, repository: ListingRepository, remover: GarmentSegmenter) -> None:
         self.repository = repository
         self.remover = remover
 

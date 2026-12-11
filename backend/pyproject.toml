@@ -1,6 +1,6 @@
 [project]
 name = "thrifton-backend"
-version = "0.2.0"
+version = "0.3.0"
 description = "ThriftOn: garment photo cleanup, pre-submit quality checks and Clothsy try-on proxy"
 requires-python = ">=3.11,<3.13"
 
@@ -32,3 +32,4 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = ["models: needs local rembg models and A/B images outside the repo (skipped when missing)"]

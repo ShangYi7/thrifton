@@ -1,6 +1,8 @@
 # ThriftOn
 
-HackTheFashion Global'26 的二手衣照片整理與買家試穿原型。第二階段提供英文賣家刊登、SQLite 商品圖庫、商品頁、mock 試穿與 `/compare` 前後比較。試穿服務預設為 **mock**，不需要 API key，不消耗 Clothsy 額度；成功圖是合成佔位圖，不是真實虛擬試穿。
+> ThriftOn is a pre-flight check and listing assistant for secondhand sellers: it catches photos that will produce a bad try-on before a credit is spent, and turns messy closet shots into consistent catalog photos that buyers can try on with Clothsy.
+
+HackTheFashion Global'26 原型。2026-12-11 的 A/B 實驗顯示「先整理再試穿更準」站不住（整理後 2 勝 9 平 4 敗），所以轉向：賣家上傳後先跑**試穿前把關**，會失敗的照片在花額度前就建議重拍；通過的照片輸出固定 1200×1600 白底置中的上架照，刊登後買家才能試穿。`/compare` 改為離線重播已記錄結果的唯讀展示，不呼叫試穿、不花額度。轉向的實測結果見 [docs/pivot-results.md](docs/pivot-results.md)。試穿服務預設為 **mock**，不需要 API key，不消耗 Clothsy 額度；成功圖是合成佔位圖，不是真實虛擬試穿。
 
 ## 安裝與啟動
 
@@ -13,15 +15,17 @@ python -m venv .venv
 Copy-Item ../.env.example ../.env
 .\.venv\Scripts\python.exe scripts/download_models.py
 $env:CLOTHSY_MODE = 'mock'
-$env:GARMENT_REMOVER = 'rembg'
-# 選填：空間不足時將模型放到其他磁碟。
-# $env:U2NET_HOME = 'G:/temp/thrifton-models'
+$env:GARMENT_REMOVER = 'cloth_seg'
+# 選填：空間不足時將模型放到其他磁碟（也可寫在根目錄 .env）。
+# $env:REMBG_HOME = 'G:/temp/thrifton-models'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app_factory --factory --host 127.0.0.1 --port 8000
 ```
 
 鎖檔包含測試工具，固定這次 Windows／Python 3.12 驗證的版本；原始依賴為 `requirements.txt`、`requirements-dev.txt`。Linux/macOS 將 `.venv\Scripts\python.exe` 換成 `.venv/bin/python`，若鎖檔有平台差異，改安裝 `requirements-dev.txt`。MediaPipe 固定在含 Pose Landmarker 的 0.10.35。
 
-MediaPipe 模型約 6 MB；rembg 首次整理會下載約 176 MB 的 u2net，之後使用本機快取。模型下載需網路，推論本身不花額度。若暫時不下載 u2net，可以先用 `$env:GARMENT_REMOVER = 'threshold'` 啟動；這個替代引擎僅適用有對比的單色背景，供合成圖片開發使用，不能代表雜亂背景去背已驗收。
+MediaPipe 模型約 6 MB；rembg 首次整理會下載 `u2net_cloth_seg` 與 `u2net` 兩個模型（各約 176 MB）到 `REMBG_HOME/models/<模型名>/`，之後使用本機快取。模型下載需網路，推論本身不花額度；每張照片在 CPU 上約 5 秒。若暫時不下載模型，可以先用 `$env:GARMENT_REMOVER = 'threshold'` 啟動；這個替代引擎僅適用有對比的單色背景，沒有衣服模型，也**不做完整性把關**，不能代表雜亂背景已驗收。
+
+`GARMENT_REMOVER` 三種值：`cloth_seg`（預設，只切出衣服類別）、`u2net`（舊的通用去背，保留作對照；完整性檢查照跑）、`threshold`。舊設定值 `rembg` 視為 `u2net`，不會默默換成新方法。
 
 第二個終端機啟動前端：
 
@@ -46,7 +50,7 @@ $env:CLOTHSY_MODE = 'mock'
 1. `/sell` 選取 `frontend/public/demo/forest-original.jpg`，按 **Clean up photo**；通過品質檢查後填標題、尺寸、美元價格並按 **Publish listing**。
 2. `/` 的商品卡與 `/products/[id]` 均可切換 **Original / Cleaned**，刊登與兩版衣服圖存進 `DB_PATH` 的 SQLite。原圖會移除 EXIF、校正方向並轉為符合上傳限制的 JPEG，保留原背景；不保留含位置資訊的檔案原始位元組。
 3. 商品頁按 **Try it on me**，勾選圖片處理同意與成年確認，再上傳人物照，或按 **Use synthetic mannequin**。先顯示品質報告，再送試穿；進度為等待狀態及真實經過秒數，不捏造完成百分比。
-4. `/compare` 選同一件商品，執行原圖／整理圖兩次試穿，分別顯示成功、失敗與生成延遲；快取會標記，單次試穿同時顯示本次請求耗時。比較最多消耗兩次本機額度，失敗退還。
+4. `/compare` 是離線唯讀展示：營運方先在 `backend/` 執行 `.\.venv\Scripts\python.exe -m scripts.build_showcase --root <A/B 圖片目錄> --out <repo 外的展示目錄>`，再在 `.env` 設 `SHOWCASE_DIR=<展示目錄>`。頁面分「Stopped／Cleared」兩組，顯示原圖、上架照、已記錄的試穿圖、把關原因、A/B 分數與重測結果；不建立試穿、不花額度。未設定時顯示未設定狀態。後端仍保留 `POST /compare/{id}`，但頁面已不再呼叫。
 
 mock 對原圖使用內容 hash 決定的 **75% 額外拒絕規則**，整理圖沒有額外拒絕規則；重試相同原圖不會重新抽籤。這是可重現的示範規則，不是模型準確率或實驗發現。live client 不套用這條規則，沿用相同的兩版圖片與結果／延遲欄位即可取得真實結果。本輪沒有啟用 live。
 
@@ -67,7 +71,7 @@ cd backend
 .\.venv\Scripts\python.exe -m scripts.make_demo
 ```
 
-在 `/sell` 選擇 `artifacts/synthetic-shirt.jpg`，按 **Clean up photo**，查看前後對照、五項品質檢查與下載連結。多件衣服與空背景會顯示重拍提示；失敗時保留已選照片，可以直接重試。
+在 `/sell` 選擇 `artifacts/synthetic-shirt.jpg`，按 **Run the check**，先看把關結果（Cleared for try-on／Retake recommended 與原因），再看上架照與每一項檢查。多件衣服與空背景會顯示重拍提示；失敗時保留已選照片，可以直接重試。
 
 ## API 與品質檢查
 
@@ -83,15 +87,28 @@ cd backend
 | `DELETE /listings/{id}` | 僅刊登 session 可移除，異站 Origin 拒絕 |
 | `POST /tryon/listing/{id}` | multipart `person`、兩項同意、`variant=original\|cleaned`；title 取自刊登資料 |
 | `POST /compare/{id}` | multipart `person`、兩項同意；兩版獨立結果／錯誤／延遲 |
+| `GET /showcase` | 離線唯讀展示；未設定 `SHOWCASE_DIR` 時回 `configured=false`，資料損毀回 503 |
+| `GET /showcase/{id}/{kind}` | 只提供 manifest 列出的圖，`kind` 限 `original`、`catalog`、`tryon-original`、`tryon-cleaned`、`tryon-pivot` |
 | `GET /demo/mannequin` | 只在 mock 提供合成人偶 JPEG |
 | `POST /tryon` | multipart `person`、`garment`、`consent=true`、`adult_confirmed=true`、選填 `title`；先檢查人物並整理衣服，再查快取與使用額度 |
 | `GET /quota` | 總額度與目前 session 使用量 |
 
-整理順序為 rembg/u2net 去背、alpha 遮罩連通區域外框裁切、6% 邊距、補白、長邊最多 1600 px、JPEG 小於 4 MiB。小圖不放大，EXIF 方向會校正，輸出不沿用原圖 EXIF。輸入支援 JPEG／PNG／WebP，送 Clothsy 前一律轉成 JPEG。預設檔案上限 15 MiB，解碼上限 50 MP。
+整理順序為衣服分割（`cloth_seg` 跑全圖，再對 u2net 主體外框外擴 25% 裁切後跑一次，兩次取聯集）、連通區域外框裁切、等比縮放後置中放進 1200×1600 白底畫布（四周至少留白 8%）、JPEG 小於 4 MiB。小衣服也會放大到同一個框，讓同一賣場的商品照大小一致，解析度不足由 resolution 檢查把關。EXIF 方向會校正，輸出不沿用原圖 EXIF。輸入支援 JPEG／PNG／WebP，送 Clothsy 前一律轉成 JPEG。預設檔案上限 15 MiB，解碼上限 50 MP。
 
-報告每項含 `id`、`status=pass|warn|fail`、量測值、門檻與英文 `advice`；`score` 是通過程度平均，並非模型準確度。衣服檢查包含 Laplacian variance、衣服原始解析度、畫面佔比、是否被邊緣切掉、主要連通區域數。找不到前景仍回傳完整五項。人物缺少任一必要關鍵點會擋下送出；年齡與授權由使用者聲明，模型無法確認。
+報告每項含 `id`、`status=pass|warn|fail`、量測值、門檻與英文 `advice`；`score` 是通過程度平均，**任一項失敗封頂 40 分、只有警告封頂 89 分**，並非模型準確度。衣服檢查包含 Laplacian variance、衣服原始解析度、畫面佔比、邊緣裁切（碰 2 邊以上失敗、1 邊警告）、件數（含衣服模型認出上衣＋下身等多個類別）。
 
-限制：相連／重疊衣服可能算成一件，分離配件可能算成多件，低紋理布料可能誤判模糊；MediaPipe 的可見關鍵點不代表找到了所有人物。這些檢查是拍攝提示，尚未做真人或實際二手衣資料集準確度驗證。
+有衣服模型時另做四項完整性把關（`app/imaging/integrity.py`），比對「衣服模型認為是衣服」和「通用去背模型認為是主體」兩張遮罩：
+
+| id | 抓什麼 | A/B 例子 |
+| --- | --- | --- |
+| `garment_recognized` | 衣服模型找不到衣服 | 37704840（誤攔，見限制） |
+| `garment_outline` | 衣服遮罩有 15% 以上不在主體上：床單、窗簾、牆面陰影被當成衣服，或衣服皺成一團 | 27631694、37073368、14459666、12944791 |
+| `garment_intact` | 切出的區域少了 15% 以上的衣服：衣身被刪 | 12944791（u2net 對照模式） |
+| `no_extras` | 衣架、掛桿、道具被切進來或橫過衣服（失敗）；有物件貼著衣服（警告） | 26546544、6046230、34156905 |
+
+找不到前景仍回傳完整基本五項；衣服模型認不出衣服時只回報 `garment_recognized`，不給建立在雜訊上的衣架／輪廓建議。人物缺少任一必要關鍵點會擋下送出；年齡與授權由使用者聲明，模型無法確認。
+
+限制：門檻只用 A/B 的 15 張圖庫照定出，樣本少，可能過擬合。已知漏抓 8788679（白色掛桿直直穿過衣服正面，兩個模型都算成衣服）；34156905 的棉花球貼在衣服上仍被切進上架照，只給警告；37704840（強日照木地板平放）是誤攔。相連／重疊衣服可能算成一件，分離配件可能算成多件，低紋理布料可能誤判模糊；MediaPipe 的可見關鍵點不代表找到了所有人物。這些檢查是拍攝提示，尚未做真人或實際二手衣資料集準確度驗證。
 
 ## Mock、快取與額度
 
@@ -128,7 +145,7 @@ npm run lint
 npm run build
 ```
 
-pytest 使用合成圖片、假的 pose 與 HTTP transport，涵蓋品質、輸出、刊登持久化／權限／刪除／分頁、120 字 title 傳遞、快取、並發、額度、mock 失敗／比較分布、啟動／無請求排程清理，以及 live 介面重試／422 對應，不需模型下載或真實 API。第二階段結果與截圖索引見 [本輪驗證紀錄](docs/phase2-verification.md)，第一階段留在 [歷史驗證紀錄](docs/verification.md)。
+`tests/test_ab_gate.py` 用 A/B 的 15 張照片（只存路徑和預期，圖片不進 Git）在 `cloth_seg` 與 `u2net` 兩種模式各跑一次；圖片目錄由 `THRIFTON_AB_GARMENTS`、模型由 `REMBG_HOME` 指定，任一缺少就自動跳過，約 3 分鐘。其他 pytest 使用合成圖片、假遮罩、假的 pose 與 HTTP transport，涵蓋把關、上架照、品質、輸出、刊登持久化／權限／刪除／分頁、120 字 title 傳遞、快取、並發、額度、mock 失敗／比較分布、啟動／無請求排程清理，以及 live 介面重試／422 對應，不需模型下載或真實 API。第二階段結果與截圖索引見 [本輪驗證紀錄](docs/phase2-verification.md)，第一階段留在 [歷史驗證紀錄](docs/verification.md)。
 
 ## 第三方授權
 
@@ -136,6 +153,9 @@ pytest 使用合成圖片、假的 pose 與 HTTP transport，涵蓋品質、輸�
 | --- | --- | --- |
 | rembg | MIT | [專案與授權](https://github.com/danielgatis/rembg) |
 | u2net／U²-Net 模型 | Apache-2.0 | [模型原始專案](https://github.com/xuebinqin/U-2-Net) |
+| u2net_cloth_seg 模型 | 程式碼 MIT；**權重未另標授權** | [levindabhi/cloth-segmentation](https://github.com/levindabhi/cloth-segmentation)（2026-05 起封存） |
+
+`u2net_cloth_seg` 的權重由 rembg 從其 GitHub release 下載，原專案以 Kaggle「iMaterialist (Fashion) 2019 at FGVC6」約 4.5 萬張圖訓練。原專案沒有寫權重或訓練資料是否允許商用，Kaggle 競賽資料條款本輪也沒有查證，所以**商用授權尚未確認**；正式商用前須由主人確認，或換成授權明確的衣服分割模型（`GARMENT_REMOVER=u2net` 可退回 Apache-2.0 的舊方法，但會失去衣架排除）。
 | MediaPipe | Apache-2.0 | [專案與授權](https://github.com/google-ai-edge/mediapipe) |
 | Next.js、React | MIT | [Next.js](https://github.com/vercel/next.js)、[React](https://github.com/facebook/react) |
 | DM Sans 字型 | SIL OFL-1.1 | [字型與授權](https://github.com/google/fonts/tree/main/ofl/dmsans) |
