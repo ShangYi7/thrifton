@@ -1,5 +1,49 @@
 # Changelog
 
+## 更新日期：2026-12-11（v0.3.2）
+
+### 支援單容器 Docker Space 部署、Live 模式額度顯示與耗盡自動範例展示，並完成公開發布清理
+
+- **現象**：網站前端原本寫死 mock 提示與合成人偶按鈕、沒有顯示剩餘試穿額度，額度用完也不會自動切換範例展示；同時缺乏單一容器部署檔、MIT 授權檔，部分測試與文件含有本機絕對路徑，無法直接公開推上 GitHub 與部署至 Hugging Face Spaces。現在整站可打包為單一 Docker 容器（port 7860，建置期預下載 MediaPipe 與 `u2net` 模型），Live 模式自動顯示剩餘全站與單一 session 額度、隱藏合成人偶按鈕，額度用完自動內嵌顯示把關與原圖試穿範例（標註 Pexels 來源與 AI 虛構人物），Space 重啟時自動重建 SQLite 並播種三件 CC0 示範商品。
+- **技術細節**：
+  - 後端設定與啟動：`backend/app/config.py` 新增 `session_cookie_samesite`（`none` 時強制 `session_cookie_secure=True`）、`auto_seed_demo`（預設 `False` 不影響本機空狀態），並自動讀取 `SPACE_HOST` 加入 `cors_origins`；`backend/app/demo.py` 抽出 `DEMO_LISTINGS` 與 `seed_demo_listings` 供 `backend/scripts/seed_demo.py` 與 `backend/app/main.py` 共用；`backend/app/main.py` 於 `lifespan` 空資料庫時依 `auto_seed_demo` 自動播種，且 `_quota_response` 在 `LiveClothsyClient` 下同步納入 `LiveQuotaLedger` 的 `hard_cap` 與 `used + pending`。
+  - 前端 Live 與範例展示：新增 `frontend/components/ModeBanner.tsx`（頂部公告列動態讀 `/api/health` 與 `/api/quota`）與 `frontend/components/FallbackShowcase.tsx`（額度耗盡時自動呈現把關攔下 vs 通過＋原圖試穿成功範例，標示 Pexels 作者連結與 Clothsy AI 虛構人物聲明）；更新 `frontend/components/TryOnPanel.tsx`、`frontend/lib/api.ts`、`frontend/app/layout.tsx`、`frontend/components/ProductDetail.tsx`、`frontend/app/compare/page.tsx`、`frontend/lib/messages.ts`、`frontend/app/globals.css`；`frontend/next.config.ts` 新增條件式 `output: "standalone"` 與 `experimental.proxyTimeout: 240_000`（防止首次 CPU u2net 載入與 live 輪詢觸發 30 秒代理超時）。
+  - Docker 與授權：新增 `Dockerfile`（多階段建置、非 root UID 1000、build 階段預下載 MediaPipe 與 `rembg u2net`）、`.dockerignore`、`docker/start.sh`（自動建立 `/tmp/thrifton-data`、自動偵測 `/app/showcase-data/manifest.json` 與 `SPACE_HOST`、啟動單一 uvicorn worker 與 Next.js standalone server）、`showcase-data/.gitkeep`、根目錄 `LICENSE`（MIT）；`.gitignore` 忽略 `showcase-data/*`（保留 `.gitkeep`）。
+  - 公開前清理與文件：移除 `.env.example`、`README.md`、`backend/tests/test_ab_gate.py`、`docs/ab-results.md`、`docs/ab-sources.md`、`docs/pivot-results.md`、`docs/verification.md`、`CHANGELOG.md` 中的本機絕對路徑字串；`README.md` 補充 Pexels 衣服照與 AI 虛構人物來源聲明、Docker／Hugging Face Spaces 部署與 ephemeral storage／24 小時清理行為、MIT 授權說明。
+  - 測試：`backend/tests/test_config.py` 新增 `SPACE_HOST` 與 `SameSite=none` 驗證測試；`backend/tests/test_api.py` 新增 `auto_seed_demo` 與 live hard cap 額度端點測試。
+- **驗證**：後端 `ruff check .`、`ruff format --check .`、`mypy app scripts`（32 個檔案）、`pytest -q`（148 passed, 15 skipped — `THRIFTON_AB_GARMENTS` 未設時略過）全數通過；前端 `npm run typecheck`、`npm run lint`（0 warnings）、`npm run build`（標準與 standalone 模式）全數通過；本機 Docker build（`thrifton:local`）與容器內端對端實測通過（`/api/health`、`/api/listings` 自動播種 3 筆、`/api/quota`、`/`、`/sell`、`/compare`、`/products/[id]` 皆回 200；容器內預下載 `u2net` 去背首次 33.66s、第二次 0.74s 回 200 1200×1600）；工作樹關鍵字掃描 0 筆本機路徑與密鑰。
+- **修改檔案**：
+  - `.dockerignore`
+  - `.env.example`
+  - `.gitignore`
+  - `CHANGELOG.md`
+  - `Dockerfile`
+  - `LICENSE`
+  - `README.md`
+  - `backend/app/config.py`
+  - `backend/app/demo.py`
+  - `backend/app/main.py`
+  - `backend/scripts/seed_demo.py`
+  - `backend/tests/test_ab_gate.py`
+  - `backend/tests/test_api.py`
+  - `backend/tests/test_config.py`
+  - `docker/start.sh`
+  - `docs/ab-results.md`
+  - `docs/ab-sources.md`
+  - `docs/pivot-results.md`
+  - `docs/verification.md`
+  - `frontend/app/compare/page.tsx`
+  - `frontend/app/globals.css`
+  - `frontend/app/layout.tsx`
+  - `frontend/components/FallbackShowcase.tsx`
+  - `frontend/components/ModeBanner.tsx`
+  - `frontend/components/ProductDetail.tsx`
+  - `frontend/components/TryOnPanel.tsx`
+  - `frontend/lib/api.ts`
+  - `frontend/lib/messages.ts`
+  - `frontend/next.config.ts`
+  - `showcase-data/.gitkeep`
+
 ## 更新日期：2026-12-11（v0.3.1）
 
 ### 試穿改送賣家原圖、拿掉沒有授權的衣服模型，把關不再漏攔衣架與棉花球
@@ -59,7 +103,7 @@
   - `app/imaging/background.py` 改成 `GarmentSegmenter` 協定與 `Segmentation` 結果：`RembgSegmenter` 同時跑 `u2net_cloth_seg`（全圖＋主體外框外擴 25% 裁切，取聯集）與 `u2net`，`cutout` 依設定取衣服遮罩或舊的主體遮罩；類別面積只算不重疊像素，避免同一件衣服被兩次預測標成不同類別而算成兩件。`ThresholdRemover` 沒有衣服模型，不做完整性檢查。
   - 新增 `app/imaging/integrity.py`：比對衣服與主體遮罩，產生 `garment_recognized`、`garment_outline`（衣服遮罩有 15% 以上不在主體上）、`garment_intact`（切出區域少於衣服 85%）、`no_extras`（非衣服像素 ≥ 4% 或細長物橫過衣服凸包為失敗；≥ 1% 或有物件貼著衣服、不在頂端掛鉤位置為警告）。認不出衣服時只回報該項。
   - `app/imaging/quality.py`：任一失敗分數封頂 40、只有警告封頂 89；`framing` 碰 2 邊以上改為失敗、1 邊警告。`app/imaging/pipeline.py`：件數加入衣服類別數，輸出改為 `compose_catalog` 固定 3:4 畫布、留白 8%、置中。
-  - `app/config.py`：`GARMENT_REMOVER` 改為 `cloth_seg|u2net|threshold`（預設 `cloth_seg`，舊值 `rembg` 對應 `u2net`），新增 `REMBG_HOME`、`SHOWCASE_DIR`。模型放在 `G:/temp/thrifton-models`。
+  - `app/config.py`：`GARMENT_REMOVER` 改為 `cloth_seg|u2net|threshold`（預設 `cloth_seg`，舊值 `rembg` 對應 `u2net`），新增 `REMBG_HOME`、`SHOWCASE_DIR`。模型目錄透過 `REMBG_HOME` 指定於 repo 外。
   - 新增 `app/showcase.py` 與 `GET /showcase`、`GET /showcase/{id}/{kind}`：只讀營運方指定資料夾，編號白名單格式、種類固定、必須列在 manifest，路徑解析後再確認仍在資料夾內；未設定回 `configured=false`，資料損毀回 503。
   - `scripts/ab_experiment.py` 抽出 `submit_once` 共用付費送出；新增 `scripts/pivot_retest.py`（只送把關通過的上架照，上限 12 次，重跑不重送）與 `scripts/build_showcase.py`。
   - 前端：`/sell` 在照片前顯示把關卡片與原因，未通過不能下載上架照或刊登；`/compare` 改為 Stopped／Cleared 離線展示；導覽與商品頁連結改指向把關展示；新增 check 標籤文字。

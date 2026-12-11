@@ -20,7 +20,7 @@
 | `u2net_cloth_seg` | 原專案 [levindabhi/cloth-segmentation](https://github.com/levindabhi/cloth-segmentation) 程式碼 MIT；**權重沒有另外標示授權** | 以 Kaggle iMaterialist (Fashion) 2019 訓練，資料條款本輪未查證，**商用授權尚未確認** |
 | `u2net` | Apache-2.0（U-2-Net），rembg 為 MIT | 舊方法，`GARMENT_REMOVER=u2net` 可切回對照 |
 
-模型放在 `G:/temp/thrifton-models/models/<模型名>/`（由 `REMBG_HOME` 指定，C 槽空間不足）。舊方法沒有另開一套流程，用 `GARMENT_REMOVER=cloth_seg|u2net|threshold` 切換，兩種 rembg 模式都跑同一套完整性檢查。
+模型放在 `<model-cache-dir>/models/<模型名>/`（由 `REMBG_HOME` 指定）。舊方法沒有另開一套流程，用 `GARMENT_REMOVER=cloth_seg|u2net|threshold` 切換，兩種 rembg 模式都跑同一套完整性檢查。
 
 ## 把關抓得到的問題
 
@@ -91,14 +91,14 @@
 
 ```powershell
 # 不花額度：跑把關並輸出上架照到 <root>/pivot/
-.\.venv\Scripts\python.exe -m scripts.pivot_retest --root G:/temp/thrifton-private/ab
+.\.venv\Scripts\python.exe -m scripts.pivot_retest --root <private-ab-dir>
 # 本輪已跑過，重跑會跳過已記錄的組別，不會再扣款
-.\.venv\Scripts\python.exe -m scripts.pivot_retest --root G:/temp/thrifton-private/ab --live
+.\.venv\Scripts\python.exe -m scripts.pivot_retest --root <private-ab-dir> --live
 # 離線展示資料
-.\.venv\Scripts\python.exe -m scripts.build_showcase --root G:/temp/thrifton-private/ab --out G:/temp/thrifton-private/showcase
+.\.venv\Scripts\python.exe -m scripts.build_showcase --root <private-ab-dir> --out <showcase-dir>
 ```
 
-逐筆紀錄（把關報告、HTTP 狀態、延遲，不含金鑰與結果 URL）在 [pivot-measurements.json](./pivot-measurements.json)；展示文字與重測分數在 [showcase-items.json](./showcase-items.json)。圖片都在 `G:\temp\thrifton-private\ab\pivot\` 與 `G:\temp\thrifton-private\showcase\`，沒有進 Git。
+逐筆紀錄（把關報告、HTTP 狀態、延遲，不含金鑰與結果 URL）在 [pivot-measurements.json](./pivot-measurements.json)；展示文字與重測分數在 [showcase-items.json](./showcase-items.json)。圖片都在 repo 外的 `<private-ab-dir>/pivot/` 與 `<showcase-dir>/`，沒有進 Git。
 
 ## 沒做到的事
 
@@ -171,7 +171,7 @@ u2net 不認得「衣服」，所以不再比較衣服遮罩和主體遮罩，�
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest -q tests/test_ab_gate.py -m models
-.\.venv\Scripts\python.exe -m scripts.build_showcase --root G:/temp/thrifton-private/ab --out G:/temp/thrifton-private/showcase
+.\.venv\Scripts\python.exe -m scripts.build_showcase --root <private-ab-dir> --out <showcase-dir>
 ```
 
 `/compare` 的展示資料已用 u2net 重建（5 Stopped／10 Cleared），第三張圖改為「已記錄的原圖試穿」，重測欄位保留第一輪送上架照的歷史分數。

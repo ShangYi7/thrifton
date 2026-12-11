@@ -1277,3 +1277,39 @@ details p {
     padding: 14px;
   }
 }
+/* 額度耗盡時內嵌的範例展示 */
+.fallback-showcase {
+  margin-top: 24px;
+  display: grid;
+  gap: 24px;
+}
+.quota-notice {
+  padding: 22px 24px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text);
+}
+.quota-notice .eyebrow {
+  margin-bottom: 8px;
+}
+.quota-notice h3 {
+  font-family: var(--serif);
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+.quota-notice p {
+  margin: 0;
+  font-size: 14px;
+}
+.fallback-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fallback-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}

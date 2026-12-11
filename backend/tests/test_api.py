@@ -208,3 +208,41 @@ def test_local_frontend_origin_is_allowed(tmp_path: Path, garment_photo: bytes) 
         headers={"Origin": "http://127.0.0.1:3000"},
     )
     assert response.status_code == 200
+
+
+def test_auto_seed_demo_populates_empty_db_only_once(tmp_path: Path) -> None:
+    db_path = str(tmp_path / "seeded.db")
+    settings = Settings(_env_file=None, db_path=db_path, auto_seed_demo=True, garment_remover="threshold")
+    app = create_app(settings, remover=ThresholdRemover(), person_detector=FakePersonDetector())
+    with TestClient(app) as client:
+        first = client.get("/listings").json()
+        assert first["total"] == 3
+    # 重啟後已有刊登，不重複新增
+    app2 = create_app(settings, remover=ThresholdRemover(), person_detector=FakePersonDetector())
+    with TestClient(app2) as client2:
+        second = client2.get("/listings").json()
+        assert second["total"] == 3
+
+
+def test_live_quota_endpoint_reflects_live_hard_cap(tmp_path: Path) -> None:
+    from app.clothsy import LiveClothsyClient
+    from app.live_quota import LiveQuotaLedger
+
+    ledger = LiveQuotaLedger(str(tmp_path / "live.db"), hard_cap=10)
+    ledger.reserve("k1")
+    ledger.observe("k1", "job-1", "succeeded")
+    ledger.reserve("k2")  # pending 也計入已佔額度
+    settings = Settings(
+        _env_file=None,
+        db_path=str(tmp_path / "app.db"),
+        quota_total=30,
+        quota_per_session=3,
+        garment_remover="threshold",
+    )
+    live_client = LiveClothsyClient("clothsy_dummy_test_only", "https://example.invalid", ledger=ledger)
+    app = create_app(settings, remover=ThresholdRemover(), person_detector=FakePersonDetector(), client=live_client)
+    with TestClient(app) as client:
+        quota = client.get("/quota").json()
+        assert quota["total_limit"] == 10
+        assert quota["total_used"] == 2
+        assert quota["session_limit"] == 3

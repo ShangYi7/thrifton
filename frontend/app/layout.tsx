@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import Link from "next/link";
+import { ModeBanner } from "../components/ModeBanner";
 
 export const metadata: Metadata = {
   title: "ThriftOn — Second hand. First choice.",
-  description: "A fresh look at pre-loved clothes. A local mock fitting room.",
+  description:
+    "Pre-flight garment photo check, clean catalog shots, and virtual try-on for secondhand fashion.",
 };
 
 /** 共用英文導覽與可跳過導覽的無障礙入口。 */
@@ -16,10 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#content">
           Skip to content
         </a>
-        <div className="announcement">
-          A LOCAL EXPERIMENT IN CIRCULAR FASHION{" "}
-          <span>MOCK MODE / NO REAL AI FITTING</span>
-        </div>
+        <ModeBanner />
         <nav className="site-nav" aria-label="Main navigation">
           <Link className="brand" href="/">
             <span aria-hidden="true">↻</span> thrift
@@ -40,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             ↻ thrifton
           </Link>
           <p>Good things deserve another go.</p>
-          <span>LOCAL MOCK PROTOTYPE · NO CHECKOUT</span>
+          <span>HACKTHEFASHION GLOBAL&apos;26 PROTOTYPE · NO CHECKOUT</span>
         </footer>
       </body>
     </html>

@@ -20,3 +20,5 @@ backend/data/
 data/
 artifacts/
 .playwright-mcp/
+showcase-data/*
+!showcase-data/.gitkeep

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -61,6 +63,10 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     # 本機 http 開發時關掉 Secure cookie；正式環境一定要 true
     session_cookie_secure: bool = False
+    # 內嵌在 Hugging Face Spaces iframe（HTTPS）時需設 none + secure=true 才能穩定保存 session cookie
+    session_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    # 容器環境（如 HF Spaces ephemeral storage）啟動且資料庫為空時自動建立三件 CC0 示範刊登
+    auto_seed_demo: bool = False
 
     @field_validator("garment_remover", mode="before")
     @classmethod
@@ -78,6 +84,15 @@ class Settings(BaseSettings):
                 raise ValueError("CLOTHSY_MODE=live requires CLOTHSY_API_KEY to be set")
             if self.clothsy_poll_interval_seconds < 2:
                 raise ValueError("Live polling interval must be between 2 and 3 seconds")
+        if self.session_cookie_samesite == "none" and not self.session_cookie_secure:
+            raise ValueError("SESSION_COOKIE_SAMESITE=none requires SESSION_COOKIE_SECURE=true")
+        # NOTE: Hugging Face Spaces 會注入 SPACE_HOST（如 user-space.hf.space）；
+        # 自動加入允許 Origin，避免同源代理 POST 被 403 擋下。
+        space_host = os.environ.get("SPACE_HOST", "").strip()
+        if space_host and re.fullmatch(r"[A-Za-z0-9.-]+", space_host):
+            origin = f"https://{space_host}"
+            if origin not in self.cors_origins:
+                self.cors_origins = [*self.cors_origins, origin]
         # NOTE: 不因啟動目錄改變而切換帳本，否則同一上限可能被兩個資料庫分別計算。
         live_path = Path(self.live_credit_db_path)
         if not live_path.is_absolute():

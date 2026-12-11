@@ -4,11 +4,23 @@ from __future__ import annotations
 
 import hashlib
 import io
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 from PIL import Image, ImageDraw
 
 from app.imaging.person import Landmark, PersonDetector
+
+if TYPE_CHECKING:
+    from app.listings import ListingService
+
+# CC0 合成示範商品清單；由 scripts.seed_demo 與容器空資料庫自動播種共用，只維護一套資料。
+DEMO_LISTINGS: tuple[tuple[str, str, tuple[int, int, int], str, int], ...] = (
+    ("forest", "Forest stripe everyday tee", (40, 82, 65), "M", 2400),
+    ("clay", "Clay stripe weekend tee", (155, 78, 53), "S", 1800),
+    ("indigo", "Indigo stripe easy tee", (51, 67, 121), "L", 2800),
+)
 
 
 def garment_image(color: tuple[int, int, int] = (40, 82, 65)) -> bytes:
@@ -94,3 +106,24 @@ class DemoAwareDetector:
         if hashlib.sha256(img.convert("RGB").tobytes()).digest() == self.signature:
             return [[Landmark(x=0.5, y=0.1 + index * 0.025, visibility=1) for index in range(33)]]
         return self.real_detector.detect(img)
+
+
+def seed_demo_listings(service: ListingService, *, public_dir: Path | None = None) -> int:
+    """建立三件 CC0 合成衣服刊登；已存在相同標題則略過，回傳新增筆數。"""
+    from app.listings import ListingFields
+
+    if public_dir is not None:
+        public_dir.mkdir(parents=True, exist_ok=True)
+    existing, _ = service.page(0, 48)
+    titles = {item.title for item in existing}
+    created = 0
+    for name, title, color, size, cents in DEMO_LISTINGS:
+        raw = garment_image(color)
+        if public_dir is not None:
+            (public_dir / f"{name}-original.jpg").write_bytes(raw)
+        if title not in titles:
+            service.publish(ListingFields(title=title, size=size, price_cents=cents), raw, "demo-seed")
+            created += 1
+    if public_dir is not None:
+        (public_dir / "synthetic-mannequin.jpg").write_bytes(mannequin_image())
+    return created

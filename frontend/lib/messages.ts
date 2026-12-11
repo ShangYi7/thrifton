@@ -37,7 +37,7 @@ export const messages = {
   dimensions: "Output",
   size: "Size",
   privacy:
-    "Published garment photos are saved locally until the seller removes the listing. No photos are sent to Clothsy in mock mode.",
+    "Published garment photos are stored on this demo server until the seller removes the listing (or the Space restarts). The pre-flight check runs locally and never spends a try-on credit.",
   advice: "Photo advice",
   uploadTooLarge: "This photo is larger than 15 MB. Choose a smaller file.",
   unsupported: "Choose a JPEG, PNG or WebP image.",

@@ -17,9 +17,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-from app.clothsy import ClothsyClient, ClothsyError, build_client
+from app.clothsy import ClothsyClient, ClothsyError, LiveClothsyClient, build_client
 from app.config import Settings, get_settings
-from app.demo import DemoAwareDetector, mannequin_image
+from app.demo import DemoAwareDetector, mannequin_image, seed_demo_listings
 from app.imaging import (
     GarmentSegmenter,
     ImageDecodeError,
@@ -27,6 +27,7 @@ from app.imaging import (
     PersonDetector,
     PersonDetectorUnavailable,
     QualityReport,
+    ThresholdRemover,
     build_segmenter,
     check_person_photo,
     clean_garment,
@@ -87,8 +88,18 @@ def _session_id(request: Request) -> str:
 
 def _quota_response(services: Services, session_id: str) -> QuotaResponse:
     s = services.tryon.quota_status(session_id)
+    total_used = s.total_used
+    total_limit = s.total_limit
+    if isinstance(services.client, LiveClothsyClient):
+        live = services.client.ledger.status()
+        # NOTE: live 硬上限可能比一般帳本更嚴格（含 pending 佔額），取保守值避免前端高估剩餘額度。
+        total_limit = min(total_limit, live.hard_cap)
+        total_used = min(total_limit, max(total_used, live.used + live.pending))
     return QuotaResponse(
-        total_used=s.total_used, total_limit=s.total_limit, session_used=s.session_used, session_limit=s.session_limit
+        total_used=total_used,
+        total_limit=total_limit,
+        session_used=s.session_used,
+        session_limit=s.session_limit,
     )
 
 
@@ -132,6 +143,13 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         await run_in_threadpool(cache.purge_expired, settings.cleanup_interval_seconds)
+        if settings.auto_seed_demo:
+            _existing_items, existing_total = await run_in_threadpool(services.listings.page, 0, 1)
+            if existing_total == 0:
+                # NOTE: 使用純色合成圖專用 ThresholdRemover，啟動階段只需 <0.2 秒且不花額度。
+                seeder = ListingService(ListingRepository(db), ThresholdRemover())
+                seeded = await run_in_threadpool(seed_demo_listings, seeder)
+                logger.info("seeded %d CC0 demo listings into empty database", seeded)
         cleanup = asyncio.create_task(cleanup_loop(cache, settings.cleanup_interval_seconds))
         try:
             yield
@@ -173,7 +191,7 @@ def create_app(
                 sid or "",
                 max_age=60 * 60 * 24 * 7,
                 httponly=True,
-                samesite="lax",
+                samesite=settings.session_cookie_samesite,
                 secure=settings.session_cookie_secure,
             )
         return response

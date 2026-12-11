@@ -16,8 +16,8 @@ Copy-Item ../.env.example ../.env
 .\.venv\Scripts\python.exe scripts/download_models.py
 $env:CLOTHSY_MODE = 'mock'
 $env:GARMENT_REMOVER = 'u2net'
-# 選填：空間不足時將模型放到其他磁碟（也可寫在根目錄 .env）。
-# $env:REMBG_HOME = 'G:/temp/thrifton-models'
+# 選填：空間不足時將模型放到其他目錄（也可寫在根目錄 .env）。
+# $env:REMBG_HOME = '<path-to-models>'
 .\.venv\Scripts\python.exe -m uvicorn app.main:app_factory --factory --host 127.0.0.1 --port 8000
 ```
 
@@ -60,7 +60,34 @@ mock 不再對原圖加額外拒絕規則（舊版的 75% 規則會讓示範看�
 
 ### Demo 圖片來源與授權
 
-`frontend/public/demo/` 的三張衣服照片與 `synthetic-mannequin.jpg` 全由 [app/demo.py](backend/app/demo.py) 使用 Pillow／固定種子的 NumPy 紋理自行繪製，透過 [seed_demo.py](backend/scripts/seed_demo.py) 輸出，沒有真人、網路抓圖、品牌素材或第三方照片。這些合成示範圖片以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，無須標示攝影者；合成人偶只供選填 mock 流程，商品種子圖庫中只有衣服。
+- `frontend/public/demo/` 的三張衣服照片與 `synthetic-mannequin.jpg` 全由 [app/demo.py](backend/app/demo.py) 使用 Pillow／固定種子的 NumPy 紋理自行繪製，透過 [seed_demo.py](backend/scripts/seed_demo.py) 輸出，沒有真人、網路抓圖、品牌素材或第三方照片。這些合成示範圖片以 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 提供，無須標示攝影者；合成人偶只供選填 mock 流程，商品種子圖庫中只有衣服。
+- 截圖（`docs/screenshots/pivot-*.png`）與離線展示（`/compare`、額度用完時的範例展示）使用的衣服原圖來源皆為 [Pexels License](https://www.pexels.com/license/)（允許修改後使用），完整攝影師署名與原圖連結見 [docs/ab-sources.md](docs/ab-sources.md)。
+- 截圖與離線展示中的試穿結果人物均為 AI 生成的完全虛構成年人（詳見 [docs/synthetic-people.md](docs/synthetic-people.md)），並由 Clothsy 生成試穿效果，不含任何真人或作者照片。
+
+## Docker 與 Hugging Face Spaces 部署
+
+根目錄提供單一容器 `Dockerfile`（多階段建置，適用免費 CPU Docker Space）：
+
+- **單容器架構**：Next.js standalone 前端監聽 `0.0.0.0:7860`（Hugging Face Spaces 預設埠），透過同源 `/api/*` 反向代理至同一容器內的 FastAPI 後端（`127.0.0.1:8000`，單一 uvicorn worker）。
+- **預先下載模型**：MediaPipe Pose Landmarker（~6 MB）與 `rembg u2net`（~176 MB，Apache-2.0）皆於 `docker build` 階段下載進映像（`REMBG_HOME=/app/models`），容器啟動不需再聯網抓模型。
+- **Hugging Face Space 環境設定**：
+  - **Secret**（僅在 Space Settings → Variables and secrets 新增，絕不寫入 repo）：`CLOTHSY_API_KEY`
+  - **Variables**：`CLOTHSY_MODE=live`、`QUOTA_TOTAL=30`、`QUOTA_PER_SESSION=3`、`LIVE_CREDIT_HARD_CAP=30`、`AUTO_SEED_DEMO=true`
+  - 容器啟動腳本 `docker/start.sh` 會自動讀取 HF 注入的 `SPACE_HOST`，將 `https://$SPACE_HOST` 加入允許 Origin，並設定 `SESSION_COOKIE_SECURE=true`、`SESSION_COOKIE_SAMESITE=none`，確保在 `huggingface.co/spaces/...` iframe 內也能維持 session cookie。
+- **暫時性儲存（Ephemeral Storage）與 24 小時清理**：
+  - 免費 CPU Space 重啟或休眠喚醒時，`/tmp/thrifton-data` 中的 SQLite 資料庫（刊登、上傳圖、試穿快取與額度計數）會清空重建。
+  - 啟動時會自動重新初始化資料庫，並在資料庫為空時自動播種三件 CC0 合成示範商品，同時啟動每 60 秒一次的背景清理排程，確保試穿結果在 24 小時內清除（`secure_delete=ON` + WAL truncate）。
+  - 試穿額度（全站或單一 session）用完時，商品頁試穿區塊會自動切換顯示離線範例展示（把關攔下 vs 通過＋原圖試穿成功案例），賣家頁的免費試穿前把關與上架照整理仍可正常運作。
+  - 注意：因免費 Space 採暫時性儲存，容器重啟後本機 SQLite 額度計數會歸零，若需長期跨重啟追蹤實際帳戶額度，請以 Clothsy 帳戶餘額為準或開啟持久化儲存。
+
+本機以 Docker 建置與 mock 模式試跑：
+
+```bash
+docker build -t thrifton .
+docker run --rm -p 7860:7860 -e CLOTHSY_MODE=mock thrifton
+```
+
+開啟 <http://127.0.0.1:7860>。
 
 ## 合成示範圖片
 
@@ -85,8 +112,7 @@ cd backend
 | `GET /listings/{id}` | 商品資料，刪除或不存在回傳 404 |
 | `GET /listings/{id}/photo/{original\|cleaned}` | 兩版衣服 JPEG |
 | `DELETE /listings/{id}` | 僅刊登 session 可移除，異站 Origin 拒絕 |
-| `POST /tryon/listing/{id}` | multipart `person`、兩項同意、`variant=original\|cleaned`；title 取自刊登資料 |
-| `POST /compare/{id}` | multipart `person`、兩項同意；兩版獨立結果／錯誤／延遲 |
+| `POST /tryon/listing/{id}` | multipart `person`、兩項同意；使用刊登原圖送試穿，title 取自刊登資料 |
 | `GET /showcase` | 離線唯讀展示；未設定 `SHOWCASE_DIR` 時回 `configured=false`，資料損毀回 503 |
 | `GET /showcase/{id}/{kind}` | 只提供 manifest 列出的圖，`kind` 限 `original`、`catalog`、`tryon-original`、`tryon-cleaned`、`tryon-pivot` |
 | `GET /demo/mannequin` | 只在 mock 提供合成人偶 JPEG |
@@ -145,17 +171,21 @@ npm run build
 
 `tests/test_ab_gate.py` 用 A/B 的 15 張照片（只存路徑和預期，圖片不進 Git）跑預設的 u2net 把關，8788679 以 strict xfail 記錄為已知漏抓；圖片目錄由 `THRIFTON_AB_GARMENTS`、模型由 `REMBG_HOME` 指定，任一缺少就自動跳過，約 20 秒。其他 pytest 使用合成圖片、假遮罩、假的 pose 與 HTTP transport，涵蓋把關、上架照、品質、輸出、刊登持久化／權限／刪除／分頁、120 字 title 傳遞、快取、並發、額度、mock 失敗、試穿送原圖、啟動／無請求排程清理，以及 live 介面重試／422 對應，不需模型下載或真實 API。第二階段結果與截圖索引見 [本輪驗證紀錄](docs/phase2-verification.md)，第一階段留在 [歷史驗證紀錄](docs/verification.md)。
 
+## 授權
+
+本專案程式碼採 [MIT License](LICENSE)。
+
 ## 第三方授權
 
 | 元件 | 授權 | 來源 |
 | --- | --- | --- |
 | rembg | MIT | [專案與授權](https://github.com/danielgatis/rembg) |
 | u2net／U²-Net 模型 | Apache-2.0 | [模型原始專案](https://github.com/xuebinqin/U-2-Net) |
-
-衣服分割模型的評估（`u2net_cloth_seg`、Hugging Face 上的 SegFormer clothes 模型、BiRefNet）與不採用的原因見 [docs/licenses.md](docs/licenses.md)。本作品不下載也不使用 `u2net_cloth_seg`。
 | MediaPipe | Apache-2.0 | [專案與授權](https://github.com/google-ai-edge/mediapipe) |
 | Next.js、React | MIT | [Next.js](https://github.com/vercel/next.js)、[React](https://github.com/facebook/react) |
 | DM Sans 字型 | SIL OFL-1.1 | [字型與授權](https://github.com/google/fonts/tree/main/ofl/dmsans) |
 | Libre Caslon Display 字型 | SIL OFL-1.1 | [字型與授權](https://github.com/google/fonts/tree/main/ofl/librecaslondisplay) |
+
+衣服分割模型的評估（`u2net_cloth_seg`、Hugging Face 上的 SegFormer clothes 模型、BiRefNet）與不採用的原因見 [docs/licenses.md](docs/licenses.md)。本作品不下載也不使用 `u2net_cloth_seg`。
 
 模型與第三方程式不納入 repo，安裝時依各自授權取得；此表不取代套件內的完整 LICENSE／NOTICE。UI 字型向 Google Fonts 取用 DM Sans／Libre Caslon Display，離線時使用本機襯線與無襯線字型，不影響照片整理。

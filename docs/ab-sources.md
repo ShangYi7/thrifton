@@ -1,6 +1,6 @@
 # A/B 實驗照片來源
 
-查核與下載日期：2026-12-11（Asia/Taipei）。原圖均存於 `G:\temp\thrifton-private\ab\garments\`，檔名為表內編號加 `.jpg`，不納入 Git。
+查核與下載日期：2026-12-11（Asia/Taipei）。原圖均存於 repo 外的 `<private-ab-dir>/garments/`，檔名為表內編號加 `.jpg`，不納入 Git。
 
 所有下載照片均採 [Pexels License](https://www.pexels.com/license/)，允許商用與修改、毋須強制署名；本表仍記作者。沒有採用 NC、ND、浮水印圖或 Unsplash+。不可暗示作者或衣服品牌替 ThriftOn 背書，也不可把未修改原圖當圖庫商品販售。授權頁明列可用於商業網站與產品宣傳。
 

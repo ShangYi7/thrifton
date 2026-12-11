@@ -103,8 +103,8 @@ export function ProductDetail({ id }: { id: string }) {
             See what the pre-flight check catches ↗
           </Link>
           <p className="hint">
-            Local prototype. No checkout, no purchase and no real virtual
-            fitting.
+            Prototype demo. No checkout or purchase; virtual try-on depends on
+            available demo credits.
           </p>
           {listing.is_owner && (
             <details>

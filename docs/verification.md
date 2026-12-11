@@ -1,6 +1,6 @@
 # 本機驗證紀錄
 
-日期：2026-12-09。工作區：`C:/Users/ast10/orca/workspaces/thrifton/weakfish`。全程 `CLOTHSY_MODE=mock`，沒有設定真實 API key、真人照片、Clothsy 請求、push 或部署。
+日期：2026-12-09。工作區：本機工作目錄（`<workspace>`）。全程 `CLOTHSY_MODE=mock`，沒有設定真實 API key、真人照片、Clothsy 請求、push 或部署。
 
 ## 自動檢查
 
@@ -19,7 +19,7 @@ pytest 的去背引擎為 ThresholdRemover，pose 使用假關鍵點，live clie
 
 - rembg 2.0.90／u2net：用 `tests.conftest.make_garment_photo()` 產生的 1200 × 1600 合成 T-shirt 實際推論成功，得到 976 × 1264、305,724 bytes 的 JPEG，五項品質檢查通過。
 - MediaPipe 0.10.35／Pose Landmarker lite：模型載入成功，在 `make_plain_photo()` 的合成雜訊圖上回傳 0 人，`ok_to_submit=false`。這只能證明負例推論能執行，沒有真人正例準確度證據。
-- u2net 首次在 C 槽下載時因 `No space left on device` 失敗；改用 `U2NET_HOME=G:/temp/thrifton-weakfish-f83937dc/models` 後下載與推論成功。模型不納入 Git。
+- u2net 首次在系統磁碟下載時因 `No space left on device` 失敗；改用 `U2NET_HOME=<model-cache-dir>` 後下載與推論成功。模型不納入 Git。
 
 ## 真實瀏覽器流程
 

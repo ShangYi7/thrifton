@@ -14,7 +14,19 @@ export const pageSchema = z.object({
   items: z.array(listingSchema),
   total: z.number(),
 });
-const image = z.string().regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/);
+const image = z
+  .string()
+  .regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/);
+export const healthSchema = z.object({
+  status: z.string(),
+  clothsy_mode: z.enum(["mock", "live"]),
+});
+export const quotaSchema = z.object({
+  total_used: z.number(),
+  total_limit: z.number(),
+  session_used: z.number(),
+  session_limit: z.number(),
+});
 export const tryonSchema = z.object({
   result_image: image.nullable(),
   result_url: z
@@ -24,6 +36,7 @@ export const tryonSchema = z.object({
     .nullable(),
   latency_ms: z.number(),
   cached: z.boolean(),
+  quota: quotaSchema,
 });
 export const qualitySchema = z.object({
   ok_to_submit: z.boolean(),
@@ -39,6 +52,8 @@ export const qualitySchema = z.object({
 });
 export type Listing = z.infer<typeof listingSchema>;
 export type Tryon = z.infer<typeof tryonSchema>;
+export type Quota = z.infer<typeof quotaSchema>;
+export type ClothsyMode = z.infer<typeof healthSchema>["clothsy_mode"];
 
 export class ApiError extends Error {
   constructor(
@@ -78,8 +93,10 @@ export function explain(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 404)
       return "This listing has been removed. Browse the collection for another piece.";
+    if (error.code === "QUOTA_EXCEEDED_SESSION")
+      return "You have used all try-on credits for this session. Browse the recorded examples below or try the free pre-flight check.";
     if (error.code.startsWith("QUOTA_EXCEEDED"))
-      return "All available try-on credits have been used. You can still browse pieces. Ask the demo operator for more credits.";
+      return "All live try-on credits for this demo have been used. Browse the recorded examples below or try the free pre-flight check.";
     if (error.code === "RATE_LIMITED")
       return "Too many try-ons right now. Wait one minute, then try again. Your photo selection is kept.";
     if (error.status === 422)
@@ -88,7 +105,7 @@ export function explain(error: unknown): string {
       return "This try-on took too long. Wait a minute and retry; your selection is kept.";
     return error.message;
   }
-  return "We could not reach the local service. Check that the backend is running, then retry. Your selection is kept.";
+  return "We could not reach the service right now. Please wait a moment and retry. Your selection is kept.";
 }
 
 export function price(cents: number): string {

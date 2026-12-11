@@ -47,9 +47,9 @@
 
 本輪只有兩組整理後勝；第三組保留黑洋裝退步案例，讓展示完整呈現限制。四欄依序為衣服原圖、原圖試穿、整理後衣服、整理後試穿。以下都是 repo 外的本機檔案，尚未發布。
 
-1. **8788679：胸前衣架黑線消失。** 這是較直接的背景殘留差異，但來源下襬裁切，不能主張衣長更準。`G:\temp\thrifton-private\ab\results\pexels-8788679-comparison.jpg`
-2. **9558761：保留人物原有長褲。** 展示非目標穿搭的保留差異，不能由單次生成推論普遍因果。`G:\temp\thrifton-private\ab\results\pexels-9558761-comparison.jpg`
-3. **27631694：窗簾被誤穿成假蕾絲。** 清楚展示去背誤留背景會讓結果變差。`G:\temp\thrifton-private\ab\results\pexels-27631694-comparison.jpg`
+1. **8788679：胸前衣架黑線消失。** 這是較直接的背景殘留差異，但來源下襬裁切，不能主張衣長更準。`<private-ab-dir>/results/pexels-8788679-comparison.jpg`
+2. **9558761：保留人物原有長褲。** 展示非目標穿搭的保留差異，不能由單次生成推論普遍因果。`<private-ab-dir>/results/pexels-9558761-comparison.jpg`
+3. **27631694：窗簾被誤穿成假蕾絲。** 清楚展示去背誤留背景會讓結果變差。`<private-ab-dir>/results/pexels-27631694-comparison.jpg`
 
 ## 實驗設計
 
@@ -58,7 +58,7 @@
 - 原圖只經產品 `prepare_photo_for_upload` 的方向／縮放／JPEG 處理；整理後使用正式 `RembgRemover(u2net)` 與 `clean_garment` 的去背、重要區域、裁切、6% 留白、白底、長邊 1600 與 JPEG 大小限制，**沒有人工修圖或調降品質門檻**。
 - 衣服標題相同，冪等鍵沿用產品共用輸入 hash 並區分衣服版本；既有本機 live 帳本持續使用，沒有換路徑或歸零。
 - 建立嘗試上限 32；每張每版本只跑一次，沒有依結果重抽。API 的上傳／建立／輪詢／查帳共用至少 5.1 秒間距（最多每分鐘 12 次 API 請求）；圖片下載另用現有無憑證安全下載器。422 不重試；未知結果保留本機 pending 並停止。
-- 原圖、整理圖、原始試穿 JPEG 與四欄對照圖均在 `G:\temp\thrifton-private\ab\`，圖片未納入 Git。對照圖是縮小的展示圖，試穿原始位元組沒有重新編碼，保留上游 AI 內容標記。
+- 原圖、整理圖、原始試穿 JPEG 與四欄對照圖均存於 repo 外的 `<private-ab-dir>/`，圖片未納入 Git。對照圖是縮小的展示圖，試穿原始位元組沒有重新編碼，保留上游 AI 內容標記。
 
 ## 固定評分方式
 
@@ -81,11 +81,11 @@
 從 `backend/` 執行（`--ids` 指來源表已選定的 15 個 `pexels-...` 編號）：
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.ab_experiment --root G:/temp/thrifton-private/ab --ids <編號清單>
+.\.venv\Scripts\python.exe -m scripts.ab_experiment --root <private-ab-dir> --ids <編號清單>
 # 上一行只整理；本輪已跑過以下付費模式，不需重跑。
-.\.venv\Scripts\python.exe -m scripts.ab_experiment --root G:/temp/thrifton-private/ab --ids <編號清單> --live
+.\.venv\Scripts\python.exe -m scripts.ab_experiment --root <private-ab-dir> --ids <編號清單> --live
 # 離線重建對照圖、色差與檔案雜湊，不花額度。
-.\.venv\Scripts\python.exe -m scripts.ab_review --root G:/temp/thrifton-private/ab
+.\.venv\Scripts\python.exe -m scripts.ab_review --root <private-ab-dir>
 .\.venv\Scripts\python.exe -m scripts.live_quota
 ```
 

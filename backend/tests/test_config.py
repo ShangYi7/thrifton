@@ -35,3 +35,11 @@ def test_live_constraints_and_rooted_ledger() -> None:
         Settings(_env_file=None, clothsy_timeout_seconds=69)
     with pytest.raises(ValidationError):
         Settings(_env_file=None, clothsy_mode="live", clothsy_api_key="dummy", clothsy_poll_interval_seconds=1)
+
+
+def test_space_host_and_samesite_none_validation(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SPACE_HOST", "shangyi7-thrifton.hf.space")
+    settings = Settings(_env_file=None, session_cookie_secure=True, session_cookie_samesite="none")
+    assert "https://shangyi7-thrifton.hf.space" in settings.cors_origins
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, session_cookie_secure=False, session_cookie_samesite="none")
