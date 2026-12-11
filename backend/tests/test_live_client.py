@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
+from email.utils import format_datetime
+from pathlib import Path
 
 import httpx
 import pytest
@@ -19,6 +22,11 @@ from app.clothsy import (
 )
 
 API_KEY = "test-key-not-real"
+
+
+@pytest.fixture(autouse=True)
+def isolated_live_ledger(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LIVE_CREDIT_DB_PATH", str(tmp_path / "live.db"))
 
 
 class Recorder:
@@ -161,3 +169,64 @@ async def test_run_tryon_failed_status_raises() -> None:
     )
     with pytest.raises(TryonFailedError):
         await run_tryon(_client(rec), TryonRequest("p", "g"), "k", poll_interval=0, sleep=_no_sleep)
+
+
+async def test_retry_after_seconds_and_http_date_are_not_shortened() -> None:
+    waits: list[float] = []
+
+    async def record_sleep(delay: float) -> None:
+        waits.append(delay)
+
+    rec = Recorder(
+        [
+            httpx.Response(429, headers={"Retry-After": "120"}),
+            httpx.Response(503, headers={"Retry-After": format_datetime(datetime.now(UTC) + timedelta(seconds=180))}),
+            httpx.Response(500),
+            httpx.Response(202, json={"id": "j", "status": "pending"}),
+        ]
+    )
+    client = LiveClothsyClient(
+        API_KEY,
+        "https://example.invalid",
+        transport=httpx.MockTransport(rec),
+        sleep=record_sleep,
+    )
+    try:
+        await client.create_tryon(TryonRequest("p", "g"), "stable-key")
+        assert waits[0] >= 120
+        assert 178 < waits[1] <= 180
+        assert 4 <= waits[2] <= 5
+        assert len({r.headers["Idempotency-Key"] for r in rec.requests}) == 1
+    finally:
+        await client.aclose()
+
+
+async def test_upload_create_poll_flow_defaults_to_two_and_half_seconds() -> None:
+    waits: list[float] = []
+
+    async def record_sleep(delay: float) -> None:
+        waits.append(delay)
+
+    rec = Recorder(
+        [
+            httpx.Response(201, json={"id": "p"}),
+            httpx.Response(201, json={"id": "g"}),
+            httpx.Response(202, json={"id": "j", "status": "pending"}),
+            httpx.Response(200, json={"id": "j", "status": "success", "resultUrl": "https://cdn.invalid/i"}),
+        ]
+    )
+    client = _client(rec)
+    try:
+        p = await client.upload_image(b"person", "image/jpeg")
+        g = await client.upload_image(b"garment", "image/jpeg")
+        await run_tryon(client, TryonRequest(p, g), "cache-hash-key", sleep=record_sleep)
+        assert waits == [2.5]
+        assert [r.url.path for r in rec.requests] == [
+            "/api/v1/images",
+            "/api/v1/images",
+            "/api/v1/tryons",
+            "/api/v1/tryons/j",
+        ]
+        assert rec.requests[0].extensions["timeout"]["read"] >= 70
+    finally:
+        await client.aclose()

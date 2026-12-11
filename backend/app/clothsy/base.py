@@ -116,6 +116,8 @@ def photo_rejected(code: str, detail: str | None = None) -> ClothsyError:
         return PhotoRejectedError(PERSON_REJECTED_MESSAGE, code=code)
     if code == "GARMENT_REJECTED":
         return PhotoRejectedError(GARMENT_REJECTED_MESSAGE, code=code)
+    if code == "IMAGE_REJECTED":
+        return PhotoRejectedError("This image cannot be used for a try-on. Please choose a different image.", code=code)
     msg = "The try-on request was invalid."
     if detail:
         msg = f"{msg} {detail}"

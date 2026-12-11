@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -21,7 +20,7 @@ from app.storage import (
     QuotaLedger,
     QuotaStatus,
     TryonCache,
-    compute_cache_key,
+    compute_tryon_key,
     idempotency_key_for,
 )
 
@@ -87,9 +86,8 @@ class TryonService:
         if title is not None and len(title) > TITLE_MAX_LENGTH:
             raise ClothsyValidationError(f"Title must be at most {TITLE_MAX_LENGTH} characters.", code="TITLE_TOO_LONG")
 
-        key = compute_cache_key(person_image, garment_image, title)
         # NOTE: 即使兩版照片剛好編碼相同，也不能讓比較中的 mock 原圖規則被整理圖快取繞過。
-        key = hashlib.sha256(f"{source_variant}:{key}".encode("ascii")).hexdigest()
+        key = compute_tryon_key(person_image, garment_image, title, source_variant)
         lock, users = self._locks.get(key, (asyncio.Lock(), 0))
         self._locks[key] = (lock, users + 1)
         try:

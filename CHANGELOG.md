@@ -1,5 +1,35 @@
 # Changelog
 
+## 更新日期：2026-12-11
+
+### live 試穿遇到逾時仍保留額度，並可從本機查帳
+
+- **現象／功能目標**：從不同目錄啟動會讀到不同 `.env`；上游逾時後本機直接退款可能低估支出。現在統一讀根目錄設定，並以獨立 live 帳本限制真正的建立呼叫。
+- **技術細節／資料庫**：新增 SQLite `live_credits` 的冪等鍵、工作 id 與 `pending/used/refunded`；建立前以 `BEGIN IMMEDIATE` 保留額度，成功計費、確認失敗或明確拒絕才釋放，未知結果持續占額。跨請求重送已知工作只做 GET；沒有 id 的 pending 拒絕重新建立，避免冪等期限後重複扣款。`LIVE_CREDIT_HARD_CAP` 預設 6，`LIVE_CREDIT_DB_PATH` 相對根目錄定位；mock/session 帳本維持原行為。
+- **API／設定**：保留上傳→非同步建立→每 2.5 秒輪詢；timeout 最低 70 秒，上傳最多 4 MiB，補上 `IMAGE_REJECTED` 重拍提示；429／5xx 指數退避遵守完整秒數及 HTTP 日期 `Retry-After`。產品流程與煙霧腳本共用輸入版本 hash 產生冪等鍵。
+- **本機指令**：`scripts.live_quota` 查詢硬上限餘額，`--reconcile` 只查已知工作；`scripts.smoke_live` 先驗證 key／額度，再以自製 CC0 合成人偶與整理後衣服執行一次，記錄分段延遲及固定錯誤碼，結果圖僅寫入忽略的 `data/`。本輪未執行真實呼叫。
+- **素材／界線**：查閱官方 API、快速入門、完整範例，未找到可確認合法使用的官方人物素材；不下載網路真人照。上游可能拒絕合成人偶；真實帳戶餘額、成功圖及延遲仍待驗證。修訂版等級，未發布或變更發布版號。
+- **驗證**：pytest 112 項通過（既有棄用警告 1 項），ruff、mypy（含 scripts）、前端 typecheck／lint／build 通過；本機 CLI 顯示已用 0、待確認 0、硬上限剩餘 6。未 push、部署或消耗額度。
+- **修改檔案**：
+  - `.env.example`
+  - `.gitignore`
+  - `CHANGELOG.md`
+  - `README.md`
+  - `backend/app/clothsy/__init__.py`
+  - `backend/app/clothsy/base.py`
+  - `backend/app/clothsy/live.py`
+  - `backend/app/config.py`
+  - `backend/app/live_quota.py`
+  - `backend/app/storage.py`
+  - `backend/app/tryon_service.py`
+  - `backend/scripts/live_quota.py`
+  - `backend/scripts/smoke_live.py`
+  - `backend/tests/test_config.py`
+  - `backend/tests/test_live_client.py`
+  - `backend/tests/test_live_quota.py`
+  - `backend/tests/test_smoke_live.py`
+  - `docs/phase3-live.md`
+
 ## 更新日期：2026-12-09
 
 ### 買家可瀏覽刊登、試穿與比較兩版商品照片（0.2.0）

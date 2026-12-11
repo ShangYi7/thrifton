@@ -10,7 +10,7 @@ HackTheFashion Global'26 的二手衣照片整理與買家試穿原型。第二�
 cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-Copy-Item ../.env.example .env
+Copy-Item ../.env.example ../.env
 .\.venv\Scripts\python.exe scripts/download_models.py
 $env:CLOTHSY_MODE = 'mock'
 $env:GARMENT_REMOVER = 'rembg'
@@ -99,7 +99,7 @@ cd backend
 
 SQLite 快取 key 是人物 JPEG、**實際選用的衣服 JPEG**、正規化 title 與 `original/cleaned` 輸入版本的 SHA-256 組合；Idempotency-Key 由同 key 推導。兩版即使位元組完全相同也不會互相繞過 mock 比較規則。命中不扣額度，新工作先保留額度，成功標記使用、錯誤退回。同程序同 key 的並行請求只建立一個工作；總數與 session 上限以 `BEGIN IMMEDIATE` 交易保護。
 
-營運方在後端 `.env` 設定 `QUOTA_TOTAL`、`QUOTA_PER_SESSION`、`DB_PATH`、`CACHE_TTL_HOURS`（最多 24）、`CLEANUP_INTERVAL_SECONDS`（預設 60，最多 300）、`MAX_UPLOAD_MB`、`POSE_MODEL_PATH`、`SESSION_COOKIE_SECURE`、`CORS_ORIGINS`。session 使用 HttpOnly／SameSite cookie，跨站 POST／DELETE 另檢查 Origin。此本機示範沒有登入，清除 cookie 能建立新 session，因此每 session 上限不等於每人上限，總上限才是最後保護。
+營運方在專案根目錄 `.env` 設定 `QUOTA_TOTAL`、`QUOTA_PER_SESSION`、`DB_PATH`、`CACHE_TTL_HOURS`（最多 24）、`CLEANUP_INTERVAL_SECONDS`（預設 60，最多 300）、`MAX_UPLOAD_MB`、`POSE_MODEL_PATH`、`SESSION_COOKIE_SECURE`、`CORS_ORIGINS`。session 使用 HttpOnly／SameSite cookie，跨站 POST／DELETE 另檢查 Origin。此本機示範沒有登入，清除 cookie 能建立新 session，因此每 session 上限不等於每人上限，總上限才是最後保護。
 
 人物原圖只在處理記憶體或框架的上傳暫存存在，請求結束由框架關閉，不寫入應用資料表；商品原圖與整理圖則持久保存到刊登移除。SQLite 的試穿快取保存 hash、結果圖／URL 與延遲，額度帳本只含 hash、session 與計數。人物結果在後端啟動時立即清理，背景每 60 秒清除一次，提前一個週期到期，避免正常持續運作時超過 24 小時；`secure_delete=ON` 與 WAL truncate checkpoint 一併清除已刪的內容。即使沒有請求也會清理。瀏覽器人物 session 也會在 24 小時到期或撤回同意時清掉，重新回到背景頁籤時再檢查期限。人物相關回應標記 `Cache-Control: no-store`。
 
@@ -107,9 +107,11 @@ SQLite 快取 key 是人物 JPEG、**實際選用的衣服 JPEG**、正規化 ti
 
 ## Live 介面與本輪界線
 
-`CLOTHSY_MODE=live` 需要後端 `CLOTHSY_API_KEY`，沒有 key 會拒絕啟動。這輪不設定 key、不執行 live 請求。依任務提供的契約實作 `POST /images`、`POST /tryons` 與每 2.5 秒 `GET /tryons/{id}`，每個 POST 帶穩定 Idempotency-Key；429／5xx／連線錯誤使用指數退避與 jitter，數字型 `Retry-After` 優先，422 照片拒絕對應英文重拍訊息。HTTP client 預設 75 秒逾時，沒有使用 sync 端點。
+`CLOTHSY_MODE=live` 需要根目錄 `.env` 或環境變數的 `CLOTHSY_API_KEY`，沒有 key 會拒絕啟動；從根目錄或 `backend/` 啟動均讀同一份設定。這輪不設定 key、不執行 live 請求。依官方公開文件實作 `POST /images`、`POST /tryons` 與每 2.5 秒 `GET /tryons/{id}`，每個 POST 帶穩定 Idempotency-Key；429／5xx／連線錯誤使用指數退避與 jitter，完整遵守秒數與 HTTP 日期型 `Retry-After`，422 照片拒絕不重試並對應重拍訊息。HTTP client 預設 75 秒逾時，最低 70 秒，沒有使用 sync 端點。
 
-live 回應欄位僅以 `httpx.MockTransport` 驗證，尚未對真實服務驗收。逾時後上游工作可能仍在執行，本機退額度不能證明上游已退款。正式啟用前需補工作狀態對帳、12 次／分鐘共用啟動限流、跨程序同 key 協調，並確認上游圖片與冪等期限。請維持單一 uvicorn worker，不能將本機原型直接開放到網際網路。
+live 回應欄位僅以 `httpx.MockTransport` 驗證，尚未對真實服務驗收。`LIVE_CREDIT_HARD_CAP` 預設 6，獨立持久化帳本記錄已用及待確認額度；逾時／斷線不退款，確認工作 `failed` 才釋放。`python -m scripts.live_quota` 在 `backend/` 查本機剩餘硬上限，`--reconcile` 只查已知工作、不建立試穿。放好 key 後，從 `backend/` 執行 `.\.venv\Scripts\python.exe -m scripts.smoke_live`，用自製 CC0 合成人偶與合成衣服跑一次並寫出延遲報告；人偶可能被 422 拒絕，腳本會停止。完整限制、素材調查與指令見[第三階段說明](docs/phase3-live.md)。
+
+正式啟用前仍需 12 次／分鐘共用啟動限流、跨程序同 key 協調，並確認上游圖片與冪等期限；沒有 job id 的不明支出須由供應商確認。請維持單一 uvicorn worker，不能將本機原型直接開放到網際網路。本機帳本餘額不等於真實帳戶餘額。
 
 本輪已包含買家頁、刊登與 mock 前後比較，不包含真人預先生成試穿圖庫、部署及投稿。公開 GitHub、部署或投稿前都需另外取得主人核准。
 

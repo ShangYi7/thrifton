@@ -1,0 +1,67 @@
+# 第三階段：live 呼叫前準備
+
+日期：2026-12-11。本輪沒有設定真實金鑰、沒有呼叫 Clothsy API，也沒有消耗試穿額度。以下是實作與假的 HTTP 測試，不能當成真實試穿成功紀錄。
+
+## 設定與執行
+
+根目錄 `.env` 是唯一預設設定檔；從根目錄或 `backend/` 啟動都由 `config.py` 的檔案位置定位。環境變數優先於 `.env`，可用部署環境覆寫。`.env`、根目錄 `data/` 與 `backend/data/` 都不納入 Git。不要把金鑰放在前端或命令列參數。
+
+主人放好 `CLOTHSY_API_KEY` 後，在 **backend 目錄**執行這一個指令：
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.smoke_live
+```
+
+不必把網站切成 live，腳本會直接使用 live client；網站仍維持預設 mock。腳本先確認 key 非空且以 `clothsy_` 開頭，再確認硬上限至少剩一次，才會整理合成衣服、上傳兩張圖、建立一次非同步工作、每 2.5 秒輪詢，最多等待 180 秒。HTTP timeout 預設 75 秒且不可小於 70 秒。422 不重試；429、5xx、連線錯誤會以相同冪等鍵重試最多四次，遵守數字秒數或 HTTP 日期的 `Retry-After`。
+
+腳本只使用 `app/demo.py` 自行繪製的 CC0 合成人偶和森林綠條紋衣服；衣服先經 `ThresholdRemover` 與既有裁切／補白／JPEG 流程。它是純色背景的合成測試素材，並非 rembg 或人物偵測的驗收。人偶可能被上游以 `PERSON_PHOTO_REJECTED` 拒絕；遇到拒絕就記錄並停止，不改用網路真人照片、不自動換圖重跑，也不承諾只放 key 就一定得到成功圖。
+
+每次真正送出的嘗試產生 `docs/smoke-live-<UTC時間>.json`，包含上傳、建立、輪詢 HTTP、輪詢含等待、整體試穿延遲，以及本次新增已用額度和硬上限餘額。試穿總時間不含結果下載；上傳和建立含其內部重試等待。失敗報告只保留例外類別與固定允許的錯誤碼，不保存上游原文、結果 URL 或 key。沒有 key、沒有額度、衣服品質未通過時直接拒絕，不產生成功報告。
+
+成功結果位元組保存於根目錄 `data/smoke-*.image`，不納入 Git；原始 JPEG／PNG 位元組與 AI 內容標記不重新編碼。下載獨立使用無憑證 client，僅接受官方 API HTTPS 主機、200 圖片回應、最多 15 MiB，不跟隨重新導向；若上游未來使用其他主機，腳本記錄下載未完成，須由營運者查核後再改允許名單。此時成功工作仍算已用，不能因下載失敗退款。煙霧結果是離線測試檔，不進網站快取清理排程，用完請由營運者移除。
+
+## 本機額度帳本
+
+預設 `LIVE_CREDIT_HARD_CAP=6`，預設帳本是根目錄 `data/live-credits.db`。可用 `LIVE_CREDIT_DB_PATH` 改位置，相對路徑仍以根目錄定位；同一帳號的網站、CLI 與程序必須共用此檔，不能換路徑或刪帳來重設額度。跨機器、其他應用或繞過本 client 的呼叫不受此本機帳本保護。
+
+從 `backend/` 查詢，不需 key、不連線：
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.live_quota
+```
+
+輸出 `used`（已成功）、`pending`（尚未確認）、`refunded`（失敗或明確拒絕）及 `remaining`。剩餘為 `max(0, hard_cap - used - pending)`；這是**本機硬上限餘額，不是 Clothsy 帳戶餘額**，不能據此宣稱帳戶還有 100 次或 94 次。真實帳戶餘額本輪未查詢。
+
+每個建立請求在 HTTP 前以 SQLite `BEGIN IMMEDIATE` 原子保留一筆，滿額便拒絕。單次請求內的 HTTP 重試共用冪等鍵；跨請求重送已知工作只用 GET 查詢，沒有 id 的 pending 則拒絕重新建立，避免上游冪等期限過後再扣款。產品流程與腳本共用人物／衣服／title／輸入版本 hash，避免兩種入口產生不同鍵。成功才記 `used`，`status=failed` 或建立端點明確 4xx 拒絕才釋放；逾時、斷線、5xx、無法解析回應、程序中斷都保留 `pending`。既有 mock/session 帳本維持原行為，live 硬上限另行保守攔截。
+
+放好 key 後可只查已知工作狀態，**不建立新工作**：
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.live_quota --reconcile
+```
+
+若收到建立回應前斷線而沒有 job id，本機無法查狀態，該筆繼續占上限；應找供應商確認，不可直接當作退款。冪等鍵期限也未由本輪證實，請不要將隔日重送視為永久免費。程式中沒有可由網站使用者重設的管理端點。
+
+## 官方文件與人物素材調查
+
+2026-12-11 使用無憑證 HTTP 讀取官方公開文件；一般搜尋工具讀不到該網站，改由 `curl -L` 跟隨公開文件的 308 轉向。沒有送出 API request，也沒有下載任何人物圖片。
+
+| 來源 | 查核內容 |
+| --- | --- |
+| [API 介紹](https://clothsyai.fabricvton.com/docs/api) | 非同步上傳、建立、2–3 秒輪詢；成功一額度，失敗退還 |
+| [上傳端點](https://clothsyai.fabricvton.com/docs/api/endpoints/upload-image) | multipart `file`、JPEG／PNG、4 MB、上傳免費 |
+| [建立端點](https://clothsyai.fabricvton.com/docs/api/endpoints/create-try-on) | `personImageId`、`garmentImageId`、`consent`、title、冪等鍵 |
+| [查詢端點](https://clothsyai.fabricvton.com/docs/api/endpoints/get-try-on) | `pending/success/failed`、`resultUrl`、失敗回應的 `message` |
+| [錯誤與限制](https://clothsyai.fabricvton.com/docs/api/errors) | 422 不原樣重送、429／5xx 退避、Retry-After、至少 70 秒 timeout |
+| [快速入門](https://clothsyai.fabricvton.com/docs/api/quickstart) | 指示使用自己的 `shopper.jpg`，未附可重用且具授權的範例人物圖片 |
+| [完整範例](https://clothsyai.fabricvton.com/docs/api/examples) | 以自有圖片與示意 CDN URL 示範，未找到人物素材授權 |
+
+另嘗試公開 `/playground` 和 `/docs/api/playground`，未取得可用的範例人物頁；沒有登入私人 Playground。官網的展示圖片不代表授權可取用，也未證實是真人或合成，因此沒有採用。**本輪未找到可確認合法使用的官方人物範例**；若上游拒絕自製人偶，需主人提供已授權的合成人物素材或由官方確認範例來源與使用權，再安排下一輪；這次不使用真人照片。
+
+## 驗證範圍
+
+假的 HTTP 測試涵蓋：根目錄設定定位、秘密欄位 repr 遮蔽、timeout／live 輪詢設定、上傳→建立→輪詢、2.5 秒等待、429／5xx 退避與完整 Retry-After、422 不重試、跨執行緒硬上限與重啟持久化、成功計費／失敗退款、未知結果保留、單次腳本成功／拒絕／無金鑰／無額度、報告不含測試 key、原始結果保存。
+
+本輪驗證：`pytest -q` 112 項通過（既有 Starlette/httpx 棄用警告 1 項）、`ruff check .` 通過、`mypy app scripts` 通過（25 個來源檔），前端 `npm run typecheck`、`npm run lint`、`npm run build` 均通過。本機查帳指令實跑得到 `used=0`、`pending=0`、`refunded=0`、`hard_cap=6`、`remaining=6`，沒有連外。
+
+真實 API、真實帳戶餘額、真正成功圖及實際延遲仍待 key 放好後驗證。沒有 UI 變更，未新增本輪瀏覽器驗收；前端只重跑 typecheck、lint 與 build。本次補齊既有 live 能力，若後續發布屬修訂版；本輪未執行發布或改發布版號。

@@ -51,6 +51,17 @@ def idempotency_key_for(cache_key: str) -> str:
     return f"thrifton-{cache_key[:48]}"
 
 
+def compute_tryon_key(
+    person_image: bytes,
+    garment_image: bytes,
+    title: str | None,
+    source_variant: Literal["original", "cleaned"] = "cleaned",
+) -> str:
+    """共用產品與煙霧測試的輸入版本 hash，避免相同素材走兩條路被扣兩次。"""
+    key = compute_cache_key(person_image, garment_image, title)
+    return hashlib.sha256(f"{source_variant}:{key}".encode("ascii")).hexdigest()
+
+
 class Database:
     """每次操作開一條短連線；SQLite 在 WAL 模式下對這種低流量服務足夠。"""
 

@@ -17,5 +17,6 @@ graft/
 *.tsbuildinfo
 backend/models/
 backend/data/
+data/
 artifacts/
 .playwright-mcp/

@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -15,7 +18,7 @@ class Settings(BaseSettings):
     API key 只從 `CLOTHSY_API_KEY` 環境變數讀進來，用 SecretStr 包住避免被 log 或 repr 印出。
     """
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
 
     # Clothsy 試穿 API
     clothsy_mode: Literal["mock", "live"] = "mock"
@@ -24,14 +27,16 @@ class Settings(BaseSettings):
     # mock 模式要模擬的情境，見 app.clothsy.mock.MockScenario
     clothsy_mock_scenario: str = "success"
     # 官方 sync 端點最多等 ~55 秒，client timeout 要更長
-    clothsy_timeout_seconds: float = Field(default=75.0, ge=1)
-    clothsy_poll_interval_seconds: float = Field(default=2.5, gt=0)
+    clothsy_timeout_seconds: float = Field(default=75.0, ge=70)
+    clothsy_poll_interval_seconds: float = Field(default=2.5, gt=0, le=3)
     clothsy_max_wait_seconds: float = Field(default=180.0, gt=0)
     clothsy_max_retries: int = Field(default=4, ge=0, le=10)
 
     # 額度保護（每隊只有 100 次，評審試玩另外限制每個 session）
     quota_total: int = Field(default=30, ge=0)
     quota_per_session: int = Field(default=3, ge=0)
+    live_credit_hard_cap: int = Field(default=6, ge=0)
+    live_credit_db_path: str = str(PROJECT_ROOT / "data" / "live-credits.db")
 
     # 儲存
     db_path: str = "data/thrifton.db"
@@ -53,8 +58,15 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _require_key_in_live_mode(self) -> Settings:
-        if self.clothsy_mode == "live" and not self.clothsy_api_key:
-            raise ValueError("CLOTHSY_MODE=live requires CLOTHSY_API_KEY to be set")
+        if self.clothsy_mode == "live":
+            if not self.clothsy_api_key or not self.clothsy_api_key.get_secret_value().strip():
+                raise ValueError("CLOTHSY_MODE=live requires CLOTHSY_API_KEY to be set")
+            if self.clothsy_poll_interval_seconds < 2:
+                raise ValueError("Live polling interval must be between 2 and 3 seconds")
+        # NOTE: 不因啟動目錄改變而切換帳本，否則同一上限可能被兩個資料庫分別計算。
+        live_path = Path(self.live_credit_db_path)
+        if not live_path.is_absolute():
+            self.live_credit_db_path = str(PROJECT_ROOT / live_path)
         return self
 
     @property

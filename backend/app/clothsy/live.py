@@ -1,14 +1,12 @@
-"""Live Clothsy client（httpx）。這一輪只寫好、用假 transport 測，沒有對真 API 跑過。
-
-NOTE: 回應欄位名稱（id / status / resultImageUrl / error.code）目前以任務契約與假回應驗證；
-首次獲准執行 live 煙霧測試時，仍須對照真實回應確認。
-"""
+"""Live Clothsy client：非同步試穿、退避與保守的本機額度對帳。"""
 
 from __future__ import annotations
 
 import asyncio
 import hashlib
 import random
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from urllib.parse import quote
 
 import httpx
@@ -20,6 +18,7 @@ from app.clothsy.base import (
     ClothsyTimeoutError,
     ClothsyUnavailableError,
     ClothsyValidationError,
+    PhotoRejectedError,
     RateLimitedError,
     Sleep,
     TryonJob,
@@ -27,6 +26,8 @@ from app.clothsy.base import (
     TryonStatus,
     photo_rejected,
 )
+from app.config import Settings
+from app.live_quota import LiveQuotaLedger
 
 RETRYABLE_STATUS = {429, *range(500, 600)}
 JSON_OBJECT = TypeAdapter(dict[str, JsonValue])
@@ -64,7 +65,14 @@ class LiveClothsyClient:
         max_retries: int = 4,
         transport: httpx.AsyncBaseTransport | None = None,
         sleep: Sleep = asyncio.sleep,
+        ledger: LiveQuotaLedger | None = None,
     ) -> None:
+        if timeout < 70:
+            raise ValueError("Live client timeout must be at least 70 seconds")
+        if ledger is None:
+            settings = Settings()
+            ledger = LiveQuotaLedger(settings.live_credit_db_path, settings.live_credit_hard_cap)
+        self.ledger = ledger
         self._client = httpx.AsyncClient(
             base_url=base_url.rstrip("/"),
             headers={"Authorization": f"Bearer {api_key}", "Accept": "application/json"},
@@ -75,6 +83,8 @@ class LiveClothsyClient:
         self._sleep = sleep
 
     async def upload_image(self, data: bytes, content_type: str) -> str:
+        if len(data) > 4 * 1024 * 1024:
+            raise ClothsyValidationError("Image must be no larger than 4 MB.", code="IMAGE_TOO_LARGE")
         if content_type not in ("image/jpeg", "image/png"):
             raise ClothsyValidationError("Only JPEG and PNG images are accepted.", code="UNSUPPORTED_MEDIA_TYPE")
         ext = "jpg" if content_type == "image/jpeg" else "png"
@@ -97,12 +107,26 @@ class LiveClothsyClient:
         }
         if request.title:
             payload["title"] = request.title
-        body = await self._request("POST", "/tryons", idempotency_key=idempotency_key, json=payload)
-        return _parse_job(body)
+        # NOTE: 已知工作只讀取；沒有 id 的不明支出不得跨請求重建，以免冪等期限後再次扣款。
+        known_job = self.ledger.job_for(idempotency_key)
+        if known_job is not None:
+            return await self.get_tryon(known_job)
+        if not self.ledger.reserve(idempotency_key):
+            raise ClothsyUnavailableError("A previous request is unresolved. Contact the site owner to reconcile it.")
+        try:
+            body = await self._request("POST", "/tryons", idempotency_key=idempotency_key, json=payload)
+        except (ClothsyAuthError, ClothsyValidationError, PhotoRejectedError):
+            self.ledger.reject(idempotency_key)
+            raise
+        job = _parse_job(body)
+        self.ledger.observe(idempotency_key, job.id, job.status)
+        return job
 
     async def get_tryon(self, job_id: str) -> TryonJob:
         body = await self._request("GET", f"/tryons/{quote(job_id, safe='')}")
-        return _parse_job(body)
+        job = _parse_job(body)
+        self.ledger.observe(None, job.id, job.status)
+        return job
 
     async def aclose(self) -> None:
         await self._client.aclose()
@@ -144,7 +168,8 @@ class LiveClothsyClient:
 def _backoff_delay(attempt: int, retry_after: float | None) -> float:
     """指數退避：1, 2, 4, 8… 秒加上最多 25% jitter，上限 20 秒；伺服器給的 Retry-After 優先。"""
     if retry_after is not None:
-        return min(retry_after, BACKOFF_CAP_SECONDS * 3)
+        delay: float = min(BACKOFF_BASE_SECONDS * (2**attempt), BACKOFF_CAP_SECONDS)
+        return max(retry_after, delay)
     base: float = min(BACKOFF_BASE_SECONDS * (2**attempt), BACKOFF_CAP_SECONDS)
     return base + random.uniform(0, base * 0.25)
 
@@ -156,7 +181,13 @@ def _retry_after_seconds(resp: httpx.Response) -> float | None:
     try:
         return max(0.0, float(raw))
     except ValueError:
-        return None  # HTTP-date 格式少見，退回一般退避
+        try:
+            deadline = parsedate_to_datetime(raw)
+            if deadline.tzinfo is None:
+                deadline = deadline.replace(tzinfo=UTC)
+            return max(0.0, (deadline - datetime.now(UTC)).total_seconds())
+        except (ValueError, TypeError, OverflowError):
+            return None
 
 
 def _json_or_empty(resp: httpx.Response) -> dict[str, JsonValue]:
