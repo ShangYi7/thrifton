@@ -1,13 +1,20 @@
-"""一次完整 live 試穿；預設只送自行繪製的 CC0 合成人偶與合成衣服。"""
+"""一次完整 live 試穿；預設只送自行繪製的 CC0 合成人偶與合成衣服。
+
+可選 `--person` 指定 repo 外、已取得同意的人物照；此時結果只能存到 repo 外的 `--results-dir`，
+報告不記錄照片路徑、檔名或結果 URL，只記錄 URL 的形狀。
+"""
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import logging
 import time
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 import httpx
@@ -15,11 +22,45 @@ import httpx
 from app.clothsy import LiveClothsyClient, TryonJob, TryonRequest, run_tryon
 from app.config import PROJECT_ROOT, Settings
 from app.demo import garment_image, mannequin_image
-from app.imaging import ThresholdRemover, clean_garment
+from app.imaging import ThresholdRemover, clean_garment, prepare_photo_for_upload
 from app.live_quota import LiveQuotaLedger
 from app.storage import compute_tryon_key, idempotency_key_for
 
 logger = logging.getLogger(__name__)
+
+GarmentVariant = Literal["original", "cleaned"]
+
+
+@dataclass(frozen=True)
+class SmokeOptions:
+    """單次煙霧測試的素材選擇。
+
+    Attributes:
+        person_path: repo 外的人物照；None 代表使用合成人偶。
+        garment_variant: 送整理前（original）或整理後（cleaned）的衣服。
+        results_dir: 結果圖目錄；None 代表根目錄 `data/`。指定人物照時必填且必須在 repo 外。
+    """
+
+    person_path: Path | None = None
+    garment_variant: GarmentVariant = "cleaned"
+    results_dir: Path | None = None
+
+
+def _is_inside(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return True
+
+
+def describe_result_url(url: str) -> str:
+    """只保留結果 URL 的形狀；URL 本身是 24 小時內免 key 可讀的憑證，不能寫進報告。"""
+    parsed = urlsplit(url)
+    segments = [s for s in parsed.path.split("/") if s]
+    shape = "/".join([*segments[:-1], f"<token {len(segments[-1])} 字元>"]) if segments else ""
+    query = "?<query>" if parsed.query else ""
+    return f"{parsed.scheme}://{parsed.hostname}/{shape}{query}"
 
 
 class TimedLiveClient(LiveClothsyClient):
@@ -35,6 +76,24 @@ class TimedLiveClient(LiveClothsyClient):
             ledger=ledger,
         )
         self.timings: dict[str, float] = {"upload_ms": 0, "create_ms": 0, "poll_http_ms": 0}
+        # NOTE: 只記方法、路徑樣板、狀態碼和欄位名稱，不記內容，用來比對真實格式與 mock 的差異。
+        self.http_log: list[dict[str, object]] = []
+        self._client.event_hooks["response"] = [self._record_response]
+
+    async def _record_response(self, response: httpx.Response) -> None:
+        await response.aread()
+        path = response.request.url.path
+        template = "GET /tryons/{id}" if "/tryons/" in path else f"{response.request.method} /{path.rsplit('/', 1)[-1]}"
+        entry: dict[str, object] = {"呼叫": template, "HTTP": response.status_code}
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict):
+            entry["欄位"] = sorted(body)
+            if isinstance(body.get("status"), str):
+                entry["status"] = body["status"]
+        self.http_log.append(entry)
 
     async def upload_image(self, data: bytes, content_type: str) -> str:
         started = time.monotonic()
@@ -58,7 +117,7 @@ class TimedLiveClient(LiveClothsyClient):
             self.timings["poll_http_ms"] += (time.monotonic() - started) * 1000
 
 
-async def save_result(url: str, destination: str) -> None:
+async def save_result(url: str, destination: Path) -> None:
     """只接受官方主機，無憑證下載且不跟隨重導；保留原始 AI 標記。"""
     parsed = urlsplit(url)
     if (
@@ -83,10 +142,11 @@ async def save_result(url: str, destination: str) -> None:
             content.extend(chunk)
             if len(content) > 15 * 1024 * 1024:
                 raise ValueError("Result image too large")
-    (PROJECT_ROOT / destination).write_bytes(content)
+    destination.write_bytes(content)
 
 
-async def smoke(settings: Settings) -> int:
+async def smoke(settings: Settings, options: SmokeOptions | None = None) -> int:
+    options = options or SmokeOptions()
     # NOTE: 先檢查 key 與上限，不能因為測試操作先送出任何上傳。
     key = settings.clothsy_api_key.get_secret_value().strip() if settings.clothsy_api_key else ""
     if not key or not key.startswith("clothsy_"):
@@ -97,24 +157,44 @@ async def smoke(settings: Settings) -> int:
     if before.remaining < 1:
         logger.error("本機 live 硬上限沒有剩餘額度；請先查帳，未送出請求。")
         return 1
-    garment = clean_garment(garment_image(), ThresholdRemover())
-    if garment.jpeg is None or not garment.report.ok_to_submit:
-        logger.error("合成衣服未通過整理檢查；未送出請求。")
-        return 1
-    person = mannequin_image()
+    if options.person_path is not None:
+        # NOTE: 私人照片的結果不得落在 repo 內，避免誤 commit；不符合就在送出前拒絕。
+        if options.results_dir is None or _is_inside(options.results_dir, PROJECT_ROOT):
+            logger.error("使用自訂人物照時，--results-dir 必須指定在專案外；未送出請求。")
+            return 1
+        if _is_inside(options.person_path, PROJECT_ROOT):
+            logger.error("自訂人物照必須放在專案外；未送出請求。")
+            return 1
+        person = prepare_photo_for_upload(options.person_path.read_bytes())
+        material = "主人同意使用的人物照（repo 外，未保存副本）與合成衣服"
+    else:
+        person = mannequin_image()
+        material = "自行繪製 CC0 合成人偶與合成衣服；非真人"
+    results_dir = options.results_dir or PROJECT_ROOT / "data"
+    raw_garment = garment_image()
+    if options.garment_variant == "original":
+        # 與產品流程相同：原圖只做轉正／縮放／JPEG，不去背。
+        garment_jpeg = prepare_photo_for_upload(raw_garment)
+    else:
+        garment = clean_garment(raw_garment, ThresholdRemover())
+        if garment.jpeg is None or not garment.report.ok_to_submit:
+            logger.error("合成衣服未通過整理檢查；未送出請求。")
+            return 1
+        garment_jpeg = garment.jpeg
     title = "Forest green striped shirt"
-    cache_key = compute_tryon_key(person, garment.jpeg, title)
+    cache_key = compute_tryon_key(person, garment_jpeg, title, options.garment_variant)
     was_used = ledger.is_used(idempotency_key_for(cache_key))
     client = TimedLiveClient(settings, ledger)
     started = time.monotonic()
     finished = None
     status, failure, download = "未完成", None, None
+    result_url_shape: str | None = None
     try:
         person_id = await client.upload_image(person, "image/jpeg")
-        garment_id = await client.upload_image(garment.jpeg, "image/jpeg")
+        garment_id = await client.upload_image(garment_jpeg, "image/jpeg")
         result = await run_tryon(
             client,
-            TryonRequest(person_id, garment_id, title),
+            TryonRequest(person_id, garment_id, title, options.garment_variant),
             idempotency_key_for(cache_key),
             poll_interval=settings.clothsy_poll_interval_seconds,
             max_wait=settings.clothsy_max_wait_seconds,
@@ -124,9 +204,19 @@ async def smoke(settings: Settings) -> int:
         if not result.result_url:
             failure = "上游成功回應缺少結果 URL"
         if result.result_url:
-            download = f"data/smoke-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S%f')}.image"
+            result_url_shape = describe_result_url(result.result_url)
+            results_dir.mkdir(parents=True, exist_ok=True)
+            destination = (
+                results_dir / f"smoke-{options.garment_variant}-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S%f')}.image"
+            )
             try:
-                await save_result(result.result_url, download)
+                await save_result(result.result_url, destination)
+                # NOTE: repo 外的位置一律不寫路徑，只寫「私人資料夾」。
+                download = (
+                    destination.relative_to(PROJECT_ROOT).as_posix()
+                    if _is_inside(destination, PROJECT_ROOT)
+                    else "repo 外私人資料夾"
+                )
             except Exception as exc:
                 download = None
                 failure = f"下載未完成：{type(exc).__name__}"
@@ -148,7 +238,10 @@ async def smoke(settings: Settings) -> int:
         "時間": datetime.now(UTC).isoformat(),
         "狀態": status,
         "原因": failure,
-        "素材": "自行繪製 CC0 合成人偶與合成衣服；非真人",
+        "素材": material,
+        "衣服版本": options.garment_variant,
+        "HTTP 紀錄": client.http_log,
+        "結果 URL 形狀": result_url_shape,
         "延遲": timing,
         "本次新增已用額度": int(ledger.is_used(idempotency_key_for(cache_key)) and not was_used),
         "本機帳本": asdict(after),
@@ -162,12 +255,22 @@ async def smoke(settings: Settings) -> int:
     return 0 if status == "成功" and failure is None else 1
 
 
+def parse_options(argv: list[str] | None = None) -> SmokeOptions:
+    parser = argparse.ArgumentParser(description="一次 live 試穿煙霧測試（會花真實額度）")
+    parser.add_argument("--person", type=Path, help="repo 外、已取得同意的人物照")
+    parser.add_argument("--garment", choices=["original", "cleaned"], default="cleaned", help="送整理前或整理後的衣服")
+    parser.add_argument("--results-dir", type=Path, help="結果圖目錄；使用 --person 時必須在 repo 外")
+    args = parser.parse_args(argv)
+    return SmokeOptions(person_path=args.person, garment_variant=args.garment, results_dir=args.results_dir)
+
+
 def main() -> None:
+    options = parse_options()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     # NOTE: httpx INFO 會列出結果 URL，因此煙霧測試禁止記錄 HTTP 層資訊。
     logging.getLogger("httpx").setLevel(logging.WARNING)
     try:
-        code = asyncio.run(smoke(Settings()))
+        code = asyncio.run(smoke(Settings(), options))
     except Exception as exc:
         logger.error("煙霧測試未完成：%s", type(exc).__name__)
         code = 1

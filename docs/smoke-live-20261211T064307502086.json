@@ -1,0 +1,51 @@
+{
+  "時間": "2026-12-11T06:43:07.502086+00:00",
+  "狀態": "未完成",
+  "原因": "PhotoRejectedError：PERSON_PHOTO_REJECTED",
+  "素材": "主人同意使用的人物照（repo 外，未保存副本）與合成衣服",
+  "衣服版本": "original",
+  "HTTP 紀錄": [
+    {
+      "呼叫": "POST /images",
+      "HTTP": 201,
+      "欄位": [
+        "expiresAt",
+        "id"
+      ]
+    },
+    {
+      "呼叫": "POST /images",
+      "HTTP": 201,
+      "欄位": [
+        "expiresAt",
+        "id"
+      ]
+    },
+    {
+      "呼叫": "POST /tryons",
+      "HTTP": 422,
+      "欄位": [
+        "code",
+        "error"
+      ]
+    }
+  ],
+  "結果 URL 形狀": null,
+  "延遲": {
+    "upload_ms": 1734.0,
+    "create_ms": 2031.0,
+    "poll_http_ms": 0,
+    "total_ms": 3765.0,
+    "poll_with_wait_ms": 0
+  },
+  "本次新增已用額度": 0,
+  "本機帳本": {
+    "used": 0,
+    "pending": 0,
+    "refunded": 2,
+    "hard_cap": 6
+  },
+  "硬上限剩餘": 6,
+  "本機結果": null,
+  "注意": "本機餘額不等於 Clothsy 帳戶餘額；pending 仍占上限；重跑相同素材沿用冪等鍵。"
+}

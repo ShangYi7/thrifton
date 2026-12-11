@@ -2,6 +2,18 @@
 
 ## 更新日期：2026-12-11
 
+### 煙霧測試可指定 repo 外的人物照與衣服版本；主人照片仍被上游拒絕
+
+- **現象**：煙霧腳本原本只能送合成人偶與整理後衣服，無法比較原圖和整理後衣服，也無法安全使用私人照片。用主人照片實跑一次，`POST /tryons` 回 422 `PERSON_PHOTO_REJECTED`，帳戶額度 100 未變，依指示停止，沒有跑整理後衣服那次。
+- **技術細節**：`scripts/smoke_live.py` 新增 `SmokeOptions` 與 `--person`、`--garment original|cleaned`、`--results-dir`；指定人物照時照片與結果資料夾都必須在 repo 外，否則送出前拒絕；人物照只在記憶體轉 JPEG。冪等鍵帶入衣服版本。`TimedLiveClient` 用 httpx response hook 記錄路徑樣板、狀態碼、回應欄位名稱與 `status`；報告只寫 `resultUrl` 的形狀，不寫 token、私人路徑或檔名。實測上傳回應多 `expiresAt`，422 為頂層 `code`＋字串 `error`，現有 client 解析相容，未改 client。
+- **驗證**：pytest 115 項通過（既有棄用警告 1 項），ruff check、ruff format、mypy（app、scripts）通過。
+- **修改檔案**：
+  - `CHANGELOG.md`
+  - `backend/scripts/smoke_live.py`
+  - `backend/tests/test_smoke_live.py`
+  - `docs/phase3-live.md`
+  - `docs/smoke-live-20261211T064307502086.json`
+
 ### 第一次真實 Clothsy 呼叫：key 有效，合成人偶被上游拒絕
 
 - **現象**：用主人的 key 跑 `scripts.smoke_live`。`GET /account` 回 200、額度 100（key 專屬配額）；兩張圖上傳成功；`POST /tryons` 回 422 `PERSON_PHOTO_REJECTED`，合成人偶不被接受。試穿前後帳戶額度都是 100，422 沒有扣款；本機帳本記為 `refunded=1`。
