@@ -1,5 +1,55 @@
 # Changelog
 
+## 更新日期：2026-12-11（v0.3.1）
+
+### 試穿改送賣家原圖、拿掉沒有授權的衣服模型，把關不再漏攔衣架與棉花球
+
+- **現象**：A/B 和第一輪重測都顯示 Clothsy 吃原圖比較準，但流程還在送白底整理圖，介面也暗示整理圖讓試穿更準；預設的 `u2net_cloth_seg` 權重沒有標授權，不能放進公開參賽作品；把關誤攔 37704840、對 34156905 的棉花球只給警告。現在把關通過後送 Clothsy 的是原圖（只縮放、轉正、轉 JPEG），白底照只用在商品列表與商品頁；預設改回 u2net（Apache-2.0）；15 張 A/B 照片攔下 5 張、誤攔 0 張，8788679 的掛桿仍漏抓並記為已知漏抓。沒有花試穿額度。
+- **技術細節**：
+  - `backend/app/main.py`：`listing_run` 一律用刊登時存的原圖、`source_variant="original"`；`POST /tryon/listing/{id}` 移除 `variant` 欄位；`POST /tryon` 把關通過後改送 `prepare_photo_for_upload(garment_raw)`；移除 `POST /compare/{id}`。`app/clothsy/mock.py` 移除「原圖 75% 被拒」示範規則；`base.py`、`storage.py`、`tryon_service.py` 的 `source_variant` 預設改為 `original`。
+  - `backend/app/imaging/background.py`：只保留 u2net，`Segmentation` 改為 `cutout`＋`from_model`（alpha 是否為模型機率）。`backend/app/config.py`：`GARMENT_REMOVER` 只接受 `u2net|threshold`，預設 `u2net`；`rembg` 對應 `u2net`，`cloth_seg` 直接拒絕並說明權重沒有授權。
+  - `backend/app/imaging/integrity.py` 重寫成只看一張遮罩：`garment_outline`（alpha 介於 40–215 的像素 ÷ 衣服面積 ≥ 0.095 失敗）、`no_extras`（opening 後消失的細長部分落在衣服凸包內 ≥ 1% 判衣架；衣服以外、不細長、≥ 1% 且不在頂端中央掛鉤位置的區塊判道具）。`garment_recognized`、`garment_intact` 移除。`pipeline.py` 改接新介面。
+  - 前端：`TryOnPanel.tsx` 移除整理圖／原圖選項與比較模式，改說明試穿使用賣家原圖；`lib/api.ts` 移除 `compareSchema`；`globals.css` 移除比較模式與選項樣式；`ProductDetail.tsx`、`app/sell/page.tsx`、`lib/messages.ts`、`app/compare/page.tsx` 改寫文字，`/compare` 第三張圖改顯示已記錄的原圖試穿。
+  - 腳本：`ab_experiment.py`、`pivot_retest.py`、`build_showcase.py` 改用 u2net；展示資料重建（5 Stopped／10 Cleared），`docs/showcase-items.json` 說明同步更新。
+  - 文件：新增 `docs/licenses.md`（u2net／rembg 授權、cloth_seg 與 SegFormer clothes 模型為何不採用）；`README.md`、`.env.example`、`docs/pivot-results.md`（新增第二輪結果與過擬合風險）。
+  - 測試：先改 `tests/fixtures/ab_gate_cases.json` 與 `tests/test_ab_gate.py`（修之前 3 張不符），8788679 以 strict xfail 記錄；`test_integrity.py` 改為輪廓信心、柔邊不誤判、衣架、掛鉤、道具、雜點、threshold 無輪廓檢查、門檻邊界；`test_buyer_flow.py` 新增商品試穿與 `/tryon` 都送原圖、`/compare` 已移除、mock 不拒原圖；`test_api.py` 新增 `cloth_seg` 被拒、舊值對應。
+- **驗證**：pytest 159 通過、1 xfailed（含 15 張真實照片把關，既有棄用警告 1 項）；ruff check、ruff format --check、mypy（app、scripts）通過；前端 typecheck、lint、build 通過。以本機 Chrome（playwright-core）實際操作 `/sell`、`/compare`、商品頁試穿的 1440 與 390px，無水平溢出、無 console error，截圖更新於 `docs/screenshots/pivot-*.png`，新增 `pivot-product-tryon-*.png`。根目錄未追蹤的 `.env` 改為 `GARMENT_REMOVER=u2net`。未 push、未部署。
+- **修改檔案**：
+  - `.env.example`
+  - `CHANGELOG.md`
+  - `README.md`
+  - `backend/app/clothsy/base.py`
+  - `backend/app/clothsy/mock.py`
+  - `backend/app/config.py`
+  - `backend/app/imaging/background.py`
+  - `backend/app/imaging/integrity.py`
+  - `backend/app/imaging/pipeline.py`
+  - `backend/app/main.py`
+  - `backend/app/storage.py`
+  - `backend/app/tryon_service.py`
+  - `backend/pyproject.toml`
+  - `backend/scripts/ab_experiment.py`
+  - `backend/scripts/build_showcase.py`
+  - `backend/scripts/pivot_retest.py`
+  - `backend/tests/fixtures/ab_gate_cases.json`
+  - `backend/tests/test_ab_gate.py`
+  - `backend/tests/test_api.py`
+  - `backend/tests/test_buyer_flow.py`
+  - `backend/tests/test_integrity.py`
+  - `docs/licenses.md`
+  - `docs/pivot-results.md`
+  - `docs/showcase-items.json`
+  - `docs/screenshots/pivot-*.png`
+  - `frontend/app/compare/page.tsx`
+  - `frontend/app/globals.css`
+  - `frontend/app/sell/page.tsx`
+  - `frontend/components/ProductDetail.tsx`
+  - `frontend/components/TryOnPanel.tsx`
+  - `frontend/lib/api.ts`
+  - `frontend/lib/messages.ts`
+  - `frontend/package.json`
+  - `frontend/package-lock.json`
+
 ## 更新日期：2026-12-11（v0.3.0）
 
 ### 轉向：試穿前把關攔下會失敗的衣服照，通過的才輸出白底上架照

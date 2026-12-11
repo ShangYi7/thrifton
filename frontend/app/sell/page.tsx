@@ -290,9 +290,9 @@ export default function SellerPage() {
             <p className="eyebrow">02 / GIVE IT A NEXT CHAPTER</p>
             <h2 id="publish-title">Ready for the rack.</h2>
             <p>
-              Only photos that clear the check can be listed, so every try-on
-              starts from a photo that works. Buyers see both your photo and the
-              listing photo.
+              Only photos that clear the check can be listed. Buyers browse the
+              white-background listing photo; the try-on uses your original
+              photo, which gave truer results in our tests.
             </p>
           </div>
           <form

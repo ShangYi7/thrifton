@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import time
 from pathlib import Path
 
@@ -10,9 +11,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.clothsy import MockClothsyClient
-from app.clothsy.base import PhotoRejectedError, TryonJob, TryonRequest
+from app.clothsy.base import TryonJob, TryonRequest
 from app.demo import DemoAwareDetector, garment_image, mannequin_image
-from app.imaging import ThresholdRemover
+from app.imaging import ThresholdRemover, prepare_photo_for_upload
 from app.imaging.io import decode_image
 from app.listings import ListingFields, ListingRepository, ListingService
 from app.main import create_app
@@ -116,7 +117,6 @@ def test_person_check_requires_both_confirmations(tmp_path: Path) -> None:
     form = person_form()
     form["data"] = {"consent": "true", "adult_confirmed": "false"}
     assert client.post(f"/tryon/listing/{listing_id}", **form).status_code == 400
-    assert client.post(f"/compare/{listing_id}", **form).status_code == 400
     assert client.get("/quota").json()["total_used"] == 0
 
 
@@ -128,7 +128,7 @@ def test_title_forwarded_unchanged_and_result_not_publicly_cached(tmp_path: Path
     result = client.post(f"/tryon/listing/{listing_id}", **person_form())
     assert result.status_code == 200, result.text
     assert upstream.requests[0].title == title
-    assert upstream.requests[0].source_variant == "cleaned"
+    assert upstream.requests[0].source_variant == "original"
     assert result.headers["cache-control"] == "no-store"
     assert result.json()["result_image"].startswith("data:image/jpeg;base64,")
     assert client.post(f"/tryon/listing/{listing_id}", **person_form()).json()["cached"] is True
@@ -159,15 +159,41 @@ def test_quota_is_distinct_from_rate_limiting(tmp_path: Path) -> None:
     assert result.json()["error"]["code"] == "QUOTA_EXCEEDED_TOTAL"
 
 
-def test_compare_preserves_independent_outcomes(tmp_path: Path) -> None:
+def _mock_image_id(data: bytes) -> str:
+    return "img_mock_" + hashlib.sha256(data).hexdigest()[:16]
+
+
+def test_listing_tryon_sends_seller_original_not_catalog_photo(tmp_path: Path) -> None:
+    # A/B 與重測：Clothsy 吃原圖比較準，白底整理圖只給商品列表用
+    upstream = CapturingClient()
+    client = buyer_app(tmp_path, upstream)
+    listing_id = publish(client)
+    original = client.get(f"/listings/{listing_id}/photo/original").content
+    catalog = client.get(f"/listings/{listing_id}/photo/cleaned").content
+    assert client.post(f"/tryon/listing/{listing_id}", **person_form()).status_code == 200
+    assert upstream.requests[0].garment_image_id == _mock_image_id(original)
+    assert upstream.requests[0].garment_image_id != _mock_image_id(catalog)
+
+
+def test_direct_tryon_sends_prepared_original_after_gate(tmp_path: Path) -> None:
+    upstream = CapturingClient()
+    client = buyer_app(tmp_path, upstream)
+    form = person_form()
+    form["files"] = {
+        "person": ("person.jpg", mannequin_image(), "image/jpeg"),
+        "garment": ("shirt.jpg", garment_image(), "image/jpeg"),
+    }
+    result = client.post("/tryon", **form)
+    assert result.status_code == 200, result.text
+    assert upstream.requests[0].garment_image_id == _mock_image_id(prepare_photo_for_upload(garment_image()))
+
+
+def test_compare_route_is_gone(tmp_path: Path) -> None:
+    # 兩種輸入的比較已經有結論，不再讓買家花兩次額度
     client = buyer_app(tmp_path)
     listing_id = publish(client)
-    body = client.post(f"/compare/{listing_id}", **person_form()).json()
-    assert body["mode"] == "mock"
-    assert body["cleaned"]["status"] == "succeeded"
-    assert body["original"]["status"] in {"succeeded", "failed"}
-    assert isinstance(body["original"]["latency_ms"], int)
-    assert isinstance(body["cleaned"]["latency_ms"], int)
+    assert client.post(f"/compare/{listing_id}", **person_form()).status_code in {404, 405}
+    assert client.get("/quota").json()["total_used"] == 0
 
 
 def test_demo_detector_only_accepts_exact_fixture() -> None:
@@ -178,20 +204,14 @@ def test_demo_detector_only_accepts_exact_fixture() -> None:
     assert fallback.calls == 1
 
 
-async def test_mock_originals_reject_more_often_than_cleaned() -> None:
+async def test_mock_does_not_reject_original_photos() -> None:
+    # mock 不再假設原圖比較容易被拒；那和真實測試結果相反
     client = MockClothsyClient()
     person = await client.upload_image(mannequin_image(), "image/jpeg")
-    rejected = 0
-    for index in range(12):
+    for index in range(8):
         garment = await client.upload_image(garment_image((40 + index * 3, 82, 65)), "image/jpeg")
-        try:
-            await client.create_tryon(TryonRequest(person, garment, "tee", "original"), f"original-{index}")
-        except PhotoRejectedError:
-            rejected += 1
-        assert (
-            await client.create_tryon(TryonRequest(person, garment, "tee", "cleaned"), f"cleaned-{index}")
-        ).status == "queued"
-    assert 0 < rejected < 12
+        job = await client.create_tryon(TryonRequest(person, garment, "tee", "original"), f"original-{index}")
+        assert job.status == "queued"
 
 
 async def test_identical_photo_bytes_do_not_share_variant_cache(tmp_path: Path) -> None:
@@ -207,10 +227,7 @@ async def test_identical_photo_bytes_do_not_share_variant_cache(tmp_path: Path) 
         "title": "Tee",
     }
     await service.try_on(**fields, source_variant="cleaned")
-    try:
-        await service.try_on(**fields, source_variant="original")
-    except PhotoRejectedError as exc:
-        assert exc.code == "GARMENT_REJECTED"
+    await service.try_on(**fields, source_variant="original")
     assert [item.source_variant for item in upstream.requests] == ["cleaned", "original"]
 
 

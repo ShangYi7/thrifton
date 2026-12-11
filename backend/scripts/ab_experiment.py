@@ -84,7 +84,7 @@ def external_directory(path: Path) -> Path:
 def prepare(root: Path, ids: list[str], report: Report) -> None:
     """正式 rembg 整理，不改品質門檻；不合格仍記錄供分析。"""
     # NOTE: A/B 當時用舊版 u2net 去背＋6% 留白裁切；轉向後只能以 u2net 對照模式重建，輸出改為固定尺寸上架照。
-    remover = RembgSegmenter("u2net")
+    remover = RembgSegmenter()
     for sample_id in ids:
         if any(sample.id == sample_id for sample in report.samples):
             continue

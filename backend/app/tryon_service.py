@@ -74,7 +74,7 @@ class TryonService:
         garment_image: bytes,
         garment_content_type: str,
         title: str | None,
-        source_variant: Literal["original", "cleaned"] = "cleaned",
+        source_variant: Literal["original", "cleaned"] = "original",
     ) -> TryonOutcome:
         """執行一次試穿（或回傳快取）。
 

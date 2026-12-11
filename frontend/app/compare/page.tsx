@@ -52,7 +52,7 @@ function Card({ item }: { item: ShowcaseItem }) {
     item.pivot.status === "blocked"
       ? "Stopped at the gate. 1 credit saved."
       : item.pivot.status === "submitted"
-        ? `Sent. Scored ${item.pivot.score ?? "?"}/8. ${item.pivot.verdict ?? ""}`
+        ? `Sent the listing photo. Scored ${item.pivot.score ?? "?"}/8. ${item.pivot.verdict ?? ""}`
         : "Not part of the retest.";
   return (
     <article className="showcase-card">
@@ -71,16 +71,8 @@ function Card({ item }: { item: ShowcaseItem }) {
         />
         <Photo
           item={item}
-          kind={
-            item.images.includes("tryon-pivot")
-              ? "tryon-pivot"
-              : "tryon-original"
-          }
-          caption={
-            item.images.includes("tryon-pivot")
-              ? "Try-on from listing photo (retest)"
-              : "Recorded try-on from the raw photo"
-          }
+          kind="tryon-original"
+          caption="Recorded try-on from the seller photo"
         />
       </div>
       {issues.length > 0 && (
@@ -232,7 +224,8 @@ export default function ComparePage() {
                 {wins} of {sent.length}
               </strong>
               <span>
-                sent listing photos beat the recorded raw-photo try-on
+                listing-photo try-ons beat the seller photo, so try-on now sends
+                the seller photo
               </span>
             </div>
           </section>

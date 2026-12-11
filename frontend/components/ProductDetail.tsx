@@ -93,8 +93,8 @@ export function ProductDetail({ id }: { id: string }) {
             <strong>USD</strong>
           </div>
           <p>
-            One piece. Two ways to see it. Switch between the original and
-            cleaned photo, then step into the mock fitting room.
+            The listing photo is a clean white-background shot. The fitting room
+            uses the seller&apos;s original photo, which gives the truer try-on.
           </p>
           <a className="button wide" href="#try-on">
             Try it on me ↗

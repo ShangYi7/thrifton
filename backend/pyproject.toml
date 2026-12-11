@@ -1,6 +1,6 @@
 [project]
 name = "thrifton-backend"
-version = "0.3.0"
+version = "0.3.1"
 description = "ThriftOn: garment photo cleanup, pre-submit quality checks and Clothsy try-on proxy"
 requires-python = ">=3.11,<3.13"
 

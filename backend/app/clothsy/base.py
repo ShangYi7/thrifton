@@ -18,7 +18,7 @@ class TryonRequest:
     person_image_id: str
     garment_image_id: str
     title: str | None = None
-    source_variant: Literal["original", "cleaned"] = "cleaned"
+    source_variant: Literal["original", "cleaned"] = "original"
 
 
 @dataclass(frozen=True)

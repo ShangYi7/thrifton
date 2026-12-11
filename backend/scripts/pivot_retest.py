@@ -140,9 +140,9 @@ def main() -> None:
     report = (
         PivotReport.model_validate_json(REPORT.read_text(encoding="utf-8"))
         if REPORT.exists()
-        else PivotReport(started=datetime.now(UTC).isoformat(), engine="cloth_seg")
+        else PivotReport(started=datetime.now(UTC).isoformat(), engine=settings.garment_remover)
     )
-    gate(root, ids, report, RembgSegmenter("cloth_seg", settings.rembg_home))
+    gate(root, ids, report, RembgSegmenter(settings.rembg_home))
     if args.live:
         asyncio.run(execute(root, report, settings))
 

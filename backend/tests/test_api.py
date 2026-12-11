@@ -65,6 +65,17 @@ def test_live_mode_without_key_refuses_to_start() -> None:
         IsolatedSettings(clothsy_mode="live", clothsy_api_key=None)
 
 
+@pytest.mark.parametrize("legacy", ["rembg", "u2net"])
+def test_legacy_engine_names_map_to_u2net(legacy: str) -> None:
+    assert IsolatedSettings(garment_remover=legacy).garment_remover == "u2net"
+
+
+def test_unlicensed_cloth_seg_engine_is_refused() -> None:
+    # 權重沒有授權的模型不能被設定檔默默換回來
+    with pytest.raises(ValueError, match="no stated license"):
+        IsolatedSettings(garment_remover="cloth_seg")
+
+
 def test_garment_clean_returns_image_and_report(tmp_path: Path, garment_photo: bytes) -> None:
     resp = _app(tmp_path).post("/garment/clean", files={"file": ("shirt.jpg", garment_photo, "image/jpeg")})
     assert resp.status_code == 200
@@ -77,6 +88,7 @@ def test_garment_clean_returns_image_and_report(tmp_path: Path, garment_photo: b
         "coverage",
         "framing",
         "single_garment",
+        "no_extras",
     }
     assert body["original"] == {"width": 1200, "height": 1600}
     assert resp.cookies.get(SESSION_COOKIE)

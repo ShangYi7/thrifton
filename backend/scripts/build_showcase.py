@@ -113,7 +113,7 @@ def main() -> None:
     build(
         external_directory(args.root),
         external_directory(args.out),
-        RembgSegmenter("cloth_seg", settings.rembg_home),
+        RembgSegmenter(settings.rembg_home),
     )
 
 

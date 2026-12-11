@@ -74,10 +74,6 @@ class MockClothsyClient:
             raise photo_rejected("PERSON_PHOTO_REJECTED")
         if self.scenario is MockScenario.GARMENT_REJECTED:
             raise photo_rejected("GARMENT_REJECTED")
-        # NOTE: 這是固定的示範分布（原圖 75% 被拒、整理圖 0%），不是產品準確率。
-        # 分布由內容識別碼決定，重試不會靠抽籤得到不同結論；live client 忽略這個 mock 標記。
-        if request.source_variant == "original" and int(request.garment_image_id[-8:], 16) % 4 != 0:
-            raise photo_rejected("GARMENT_REJECTED")
         for image_id in (request.person_image_id, request.garment_image_id):
             if image_id not in self._images:
                 raise ClothsyValidationError("Image not found or expired. Please upload again.", code="IMAGE_NOT_FOUND")

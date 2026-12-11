@@ -100,7 +100,6 @@ def clean_garment(data: bytes, segmenter: GarmentSegmenter) -> CleanedGarment:
                     advice="We couldn't assess framing; include the whole garment with a small margin around it.",
                 ),
                 check_single_garment(0),
-                *_integrity_checks(segmentation, mask.astype(bool)),
             ]
         )
         return CleanedGarment(None, 0, 0, None, orig_w, orig_h, report)
@@ -125,7 +124,7 @@ def clean_garment(data: bytes, segmenter: GarmentSegmenter) -> CleanedGarment:
         check_garment_resolution(garment_long_edge_orig),
         check_coverage(garment_area / (work_w * work_h)),
         check_framing(touching),
-        *_garment_checks(segmentation, keep, len(comps)),
+        *_garment_checks(segmentation, alpha, mask.astype(bool), keep, len(comps)),
     ]
     report = QualityReport.from_checks(checks)
 
@@ -161,17 +160,9 @@ def compose_catalog(rgb: Image.Image, alpha: Image.Image) -> Image.Image:
     return canvas
 
 
-def _integrity_checks(segmentation: Segmentation, kept: np.ndarray) -> list[QualityCheck]:
-    """有衣服模型時才做完整性檢查；kept 為實際保留的切出區域。"""
-    if segmentation.garment is None or segmentation.salient is None:
-        return []
-    metrics = measure(kept, segmentation.garment, segmentation.salient, segmentation.class_areas)
-    return integrity_checks(metrics)
-
-
-def _garment_checks(segmentation: Segmentation, kept: np.ndarray, components: int) -> list[QualityCheck]:
-    """件數檢查加完整性檢查。衣服模型認出上衣＋下身等多個類別時，也算多件衣服。"""
-    if segmentation.garment is None or segmentation.salient is None:
-        return [check_single_garment(components)]
-    metrics = measure(kept, segmentation.garment, segmentation.salient, segmentation.class_areas)
-    return [check_single_garment(max(components, metrics.garment_classes)), *integrity_checks(metrics)]
+def _garment_checks(
+    segmentation: Segmentation, alpha: np.ndarray, mask: np.ndarray, kept: np.ndarray, components: int
+) -> list[QualityCheck]:
+    """件數檢查加完整性檢查（輪廓信心、衣架、道具）。"""
+    metrics = measure(alpha, mask, kept, segmentation.from_model)
+    return [check_single_garment(components), *integrity_checks(metrics)]

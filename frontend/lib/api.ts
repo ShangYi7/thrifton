@@ -25,17 +25,6 @@ export const tryonSchema = z.object({
   latency_ms: z.number(),
   cached: z.boolean(),
 });
-const sideSchema = z.object({
-  status: z.enum(["succeeded", "failed"]),
-  latency_ms: z.number(),
-  result: tryonSchema.nullable(),
-  error: z.object({ code: z.string(), message: z.string() }).optional(),
-});
-export const compareSchema = z.object({
-  mode: z.string(),
-  original: sideSchema,
-  cleaned: sideSchema,
-});
 export const qualitySchema = z.object({
   ok_to_submit: z.boolean(),
   score: z.number(),
@@ -50,7 +39,6 @@ export const qualitySchema = z.object({
 });
 export type Listing = z.infer<typeof listingSchema>;
 export type Tryon = z.infer<typeof tryonSchema>;
-export type Comparison = z.infer<typeof compareSchema>;
 
 export class ApiError extends Error {
   constructor(

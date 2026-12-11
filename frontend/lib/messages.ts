@@ -3,7 +3,7 @@ export const messages = {
   workspace: "Seller studio",
   pageTitle: "Check it before it costs a credit.",
   intro:
-    "We catch photos that will make a bad try-on, then turn the good ones into consistent catalog shots.",
+    "We catch photos that will make a bad try-on. Good ones go to try-on as they are and get a clean catalog shot for the listing.",
   step: "Pre-flight check",
   local: "Local mock demo",
   uploadTitle: "01 / One piece, one photo",
@@ -52,9 +52,7 @@ export const messages = {
     coverage: "Garment coverage",
     framing: "Framing",
     single_garment: "One garment",
-    garment_recognized: "Garment recognized",
     garment_outline: "Clear outline",
-    garment_intact: "Nothing erased",
     no_extras: "No hanger or props",
   },
 } as const;

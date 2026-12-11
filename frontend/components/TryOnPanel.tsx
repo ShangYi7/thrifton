@@ -2,25 +2,19 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
-  ApiError,
-  compareSchema,
   explain,
   qualitySchema,
   request,
   tryonSchema,
-  type Comparison,
   type Listing,
   type Tryon,
 } from "../lib/api";
 
-/** 同一套同意、品質檢查與等待流程供單次試穿和比較使用。 */
-export function TryOnPanel({
-  listing,
-  compare = false,
-}: {
-  listing: Listing;
-  compare?: boolean;
-}) {
+/**
+ * 買家試穿：同意、人物照檢查、送出與等待。
+ * 試穿一律送賣家原圖（後端決定），白底整理圖只給商品列表看。
+ */
+export function TryOnPanel({ listing }: { listing: Listing }) {
   const [consent, setConsent] = useState(false);
   const [adult, setAdult] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -32,8 +26,6 @@ export function TryOnPanel({
   const [error, setError] = useState("");
   const [elapsed, setElapsed] = useState(0);
   const [result, setResult] = useState<Tryon | null>(null);
-  const [comparison, setComparison] = useState<Comparison | null>(null);
-  const [variant, setVariant] = useState("cleaned");
   const active = useRef<AbortController | null>(null);
   const started = useRef(0);
   const expires = useRef(0);
@@ -81,7 +73,6 @@ export function TryOnPanel({
     setQuality(null);
     setPreview("");
     setResult(null);
-    setComparison(null);
     setError("");
     setBusy("");
   }
@@ -158,39 +149,23 @@ export function TryOnPanel({
     active.current = controller;
     started.current = performance.now();
     setElapsed(0);
-    setBusy(compare ? "Comparing both photos" : "Generating your try-on");
+    setBusy("Generating your try-on");
     setError("");
     setResult(null);
-    setComparison(null);
     const form = new FormData();
     form.append("person", file);
     form.append("consent", "true");
     form.append("adult_confirmed", "true");
-    form.append("variant", variant);
     try {
-      const init = {
+      const data = await request(`/tryon/listing/${listing.id}`, tryonSchema, {
         method: "POST",
         body: form,
         signal: AbortSignal.any([
           controller.signal,
           AbortSignal.timeout(240000),
         ]),
-      };
-      if (compare) {
-        const data = await request(
-          `/compare/${listing.id}`,
-          compareSchema,
-          init,
-        );
-        if (active.current === controller) setComparison(data);
-      } else {
-        const data = await request(
-          `/tryon/listing/${listing.id}`,
-          tryonSchema,
-          init,
-        );
-        if (active.current === controller) setResult(data);
-      }
+      });
+      if (active.current === controller) setResult(data);
     } catch (failure: unknown) {
       if (!controller.signal.aborted) setError(explain(failure));
     } finally {
@@ -222,11 +197,7 @@ export function TryOnPanel({
       <div className="section-heading">
         <div>
           <p className="eyebrow">YOUR FITTING ROOM</p>
-          <h2 id="try-title">
-            {compare
-              ? "Does a better photo help?"
-              : "Picture its next life. On you."}
-          </h2>
+          <h2 id="try-title">Picture its next life. On you.</h2>
         </div>
         <span className="pill">MOCK · NO API CREDITS</span>
       </div>
@@ -326,39 +297,17 @@ export function TryOnPanel({
               </div>
             )}
           </div>
-          {!compare && (
-            <fieldset disabled={!!busy}>
-              <legend>03 / Garment input</legend>
-              <div className="radios">
-                {["cleaned", "original"].map((value) => (
-                  <label key={value}>
-                    <input
-                      name="variant"
-                      type="radio"
-                      value={value}
-                      checked={variant === value}
-                      onChange={() => {
-                        setVariant(value);
-                        setResult(null);
-                      }}
-                    />
-                    {value === "cleaned" ? "Cleaned photo" : "Original photo"}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
+          <p className="hint">
+            The try-on uses the seller&apos;s original garment photo. In our
+            tests it gave truer results than the white-background listing photo.
+          </p>
           <button
             type="button"
             className="primary wide"
             disabled={!!busy}
             onClick={() => void run()}
           >
-            {busy
-              ? "Working…"
-              : compare
-                ? "Run the comparison ↗"
-                : "Try it on me ↗"}
+            {busy ? "Working…" : "Try it on me ↗"}
           </button>
           <div className="progress-slot">
             {busy && (
@@ -417,59 +366,6 @@ export function TryOnPanel({
           {resultPhoto(result)}
         </div>
       )}
-      {comparison && (
-        <div className="comparison-results" role="status">
-          {(["original", "cleaned"] as const).map((key) => {
-            const side = comparison[key];
-            return (
-              <article key={key}>
-                <p className="eyebrow">
-                  {key === "original"
-                    ? "01 / ORIGINAL INPUT"
-                    : "02 / CLEANED INPUT"}
-                </p>
-                <h3>
-                  {side.status === "succeeded" ? "Succeeded" : "Not generated"}{" "}
-                  · {(side.latency_ms / 1000).toFixed(2)} s
-                </h3>
-                {side.result?.cached && (
-                  <p className="hint">Cached · original generation latency</p>
-                )}
-                {side.result ? (
-                  resultPhoto(side.result)
-                ) : (
-                  <div className="failed-result">
-                    <span>↗</span>
-                    <p>
-                      {side.error
-                        ? explain(
-                            new ApiErrorForSide(
-                              side.error.code,
-                              side.error.message,
-                            ),
-                          )
-                        : "Try again with a clearer photo."}
-                    </p>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-          <p className="comparison-note">
-            {comparison.mode.toUpperCase()} experiment · Generation latency;
-            cached results retain their original timing. Original inputs have a
-            deterministic 75% rejection rule; cleaned inputs have no extra
-            rejection rule. This is simulated behavior, not measured AI
-            accuracy.
-          </p>
-        </div>
-      )}
     </section>
   );
-}
-
-class ApiErrorForSide extends ApiError {
-  constructor(code: string, message: string) {
-    super(code.includes("REJECTED") ? 422 : 502, code, message);
-  }
 }

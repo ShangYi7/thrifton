@@ -6,7 +6,6 @@ import asyncio
 import base64
 import logging
 import secrets
-import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
@@ -142,7 +141,7 @@ def create_app(
                 await cleanup
             await clothsy.aclose()
 
-    app = FastAPI(title="ThriftOn API", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="ThriftOn API", version="0.3.1", lifespan=lifespan)
     app.state.services = services
     app.add_middleware(
         CORSMiddleware,
@@ -166,7 +165,7 @@ def create_app(
         request.state.session_id = sid
         response = await call_next(request)
         # NOTE: 人物品質報告與結果禁止代理／瀏覽器磁碟快取。
-        if request.url.path.startswith(("/tryon", "/person", "/compare")):
+        if request.url.path.startswith(("/tryon", "/person")):
             response.headers["Cache-Control"] = "no-store"
         if is_new:
             response.set_cookie(
@@ -325,17 +324,18 @@ def create_app(
         request: Request,
         listing: Listing,
         person: bytes,
-        variant: Literal["original", "cleaned"],
     ) -> TryonResponse:
+        # NOTE: A/B 與重測都顯示 Clothsy 吃原圖比較準，試穿一律送賣家原圖（上架時已縮放、轉正、轉 JPEG）；
+        # 白底整理圖只用在商品列表和商品頁。
         svc = _services(request)
         outcome = await svc.tryon.try_on(
             session_id=_session_id(request),
             person_image=person,
             person_content_type="image/jpeg",
-            garment_image=listing.original if variant == "original" else listing.cleaned,
+            garment_image=listing.original,
             garment_content_type="image/jpeg",
             title=listing.title,
-            source_variant=variant,
+            source_variant="original",
         )
         return TryonResponse(
             job_id=outcome.job_id,
@@ -353,42 +353,10 @@ def create_app(
         person: Annotated[UploadFile, File()],
         consent: Annotated[bool, Form()] = False,
         adult_confirmed: Annotated[bool, Form()] = False,
-        variant: Annotated[Literal["original", "cleaned"], Form()] = "cleaned",
     ) -> TryonResponse:
         listing = await run_in_threadpool(_services(request).listings.get, listing_id)
         jpeg = await checked_person(request, person, consent, adult_confirmed)
-        return await listing_run(request, listing, jpeg, variant)
-
-    @app.post("/compare/{listing_id}")
-    async def compare_listing(
-        listing_id: str,
-        request: Request,
-        person: Annotated[UploadFile, File()],
-        consent: Annotated[bool, Form()] = False,
-        adult_confirmed: Annotated[bool, Form()] = False,
-    ) -> dict[str, object]:
-        listing = await run_in_threadpool(_services(request).listings.get, listing_id)
-        jpeg = await checked_person(request, person, consent, adult_confirmed)
-
-        async def side(variant: Literal["original", "cleaned"]) -> dict[str, object]:
-            started = time.monotonic()
-            try:
-                result = await listing_run(request, listing, jpeg, variant)
-                return {"status": "succeeded", "result": result.model_dump(), "latency_ms": result.latency_ms}
-            except (ClothsyError, QuotaExceededError) as exc:
-                return {
-                    "status": "failed",
-                    "result": None,
-                    "latency_ms": round((time.monotonic() - started) * 1000),
-                    "error": {
-                        "code": exc.code if isinstance(exc, ClothsyError) else "QUOTA_EXCEEDED",
-                        "message": exc.user_message,
-                    },
-                }
-
-        original = await side("original")
-        cleaned = await side("cleaned")
-        return {"mode": settings.clothsy_mode, "original": original, "cleaned": cleaned}
+        return await listing_run(request, listing, jpeg)
 
     @app.get("/quota", response_model=QuotaResponse)
     async def quota_status(request: Request) -> QuotaResponse:
@@ -418,14 +386,15 @@ def create_app(
 
         person_jpeg = await run_in_threadpool(prepare_photo_for_upload, person_raw)
         cleaned = await run_in_threadpool(clean_garment, garment_raw, svc.remover)
-        if not cleaned.report.ok_to_submit or cleaned.jpeg is None:
+        if not cleaned.report.ok_to_submit:
             return _error(
                 422,
                 "GARMENT_PHOTO_CHECK_FAILED",
                 "Please retake the garment photo.",
                 report=cleaned.report.model_dump(),
             )
-        garment_jpeg = cleaned.jpeg
+        # 把關通過才送；送的是原圖（縮放、轉正、轉 JPEG），不是白底整理圖
+        garment_jpeg = await run_in_threadpool(prepare_photo_for_upload, garment_raw)
         session_id = _session_id(request)
         outcome = await svc.tryon.try_on(
             session_id=session_id,

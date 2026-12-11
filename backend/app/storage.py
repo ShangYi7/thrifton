@@ -55,7 +55,7 @@ def compute_tryon_key(
     person_image: bytes,
     garment_image: bytes,
     title: str | None,
-    source_variant: Literal["original", "cleaned"] = "cleaned",
+    source_variant: Literal["original", "cleaned"] = "original",
 ) -> str:
     """共用產品與煙霧測試的輸入版本 hash，避免相同素材走兩條路被扣兩次。"""
     key = compute_cache_key(person_image, garment_image, title)

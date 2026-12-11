@@ -49,9 +49,8 @@ class Settings(BaseSettings):
     # 上傳限制（防止吃爆記憶體）
     max_upload_mb: float = Field(default=15.0, gt=0, le=50)
 
-    # 衣服分割引擎：cloth_seg（正式，衣服語意分割）、u2net（舊的通用去背，保留作對照）
-    # 或 threshold（純色背景的開發／測試用替代品，不需下載模型）
-    garment_remover: GarmentEngine = "cloth_seg"
+    # 去背引擎：u2net（正式，Apache-2.0 權重）或 threshold（純色背景的開發／測試用替代品，不需下載模型）
+    garment_remover: GarmentEngine = "u2net"
     # rembg 模型目錄（每個模型約 170MB）；未設定時用 rembg 預設的使用者目錄
     rembg_home: str | None = None
     # 離線唯讀展示資料夾（scripts/build_showcase.py 產生，放在 repo 外）；未設定時 /compare 顯示未設定
@@ -66,7 +65,10 @@ class Settings(BaseSettings):
     @field_validator("garment_remover", mode="before")
     @classmethod
     def _legacy_remover_name(cls, value: object) -> object:
-        # NOTE: 0.2 以前的 `.env` 寫 GARMENT_REMOVER=rembg 代表 u2net 去背；保留對照行為，不默默升級。
+        # NOTE: 0.2 以前的 `.env` 寫 GARMENT_REMOVER=rembg 代表 u2net 去背。
+        if value == "cloth_seg":
+            # cloth_seg 權重授權未標示，不放進公開版本；明確拒絕，避免設定被默默換成別的引擎。
+            raise ValueError("GARMENT_REMOVER=cloth_seg was removed: its model weights have no stated license.")
         return "u2net" if value == "rembg" else value
 
     @model_validator(mode="after")

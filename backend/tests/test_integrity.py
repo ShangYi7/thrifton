@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from app.imaging import CATALOG_SIZE, QualityReport, Segmentation, clean_garment
-from app.imaging.integrity import integrity_checks, measure
+from app.imaging import CATALOG_SIZE, QualityReport, Segmentation, ThresholdRemover, clean_garment
+from app.imaging.integrity import OUTLINE_UNSURE_FAIL, integrity_checks, measure
 from tests.conftest import make_garment_photo, make_plain_photo
 
 H, W = 400, 300
@@ -24,154 +24,134 @@ def _rect(y0: int, y1: int, x0: int, x1: int) -> np.ndarray:
 GARMENT = _rect(80, 360, 60, 240)
 
 
-def _statuses(cutout: np.ndarray, garment: np.ndarray, salient: np.ndarray) -> dict[str, tuple[str, str]]:
-    checks = integrity_checks(measure(cutout, garment, salient))
+def _alpha(mask: np.ndarray) -> np.ndarray:
+    return mask.astype(np.uint8) * 255
+
+
+def _statuses(
+    mask: np.ndarray, kept: np.ndarray | None = None, alpha: np.ndarray | None = None, from_model: bool = True
+) -> dict[str, tuple[str, str]]:
+    kept = mask if kept is None else kept
+    alpha = _alpha(mask) if alpha is None else alpha
+    checks = integrity_checks(measure(alpha, mask, kept, from_model))
     return {c.id: (c.status, c.advice) for c in checks}
 
 
 def test_clean_garment_passes_every_integrity_check() -> None:
-    result = _statuses(GARMENT, GARMENT, GARMENT)
+    result = _statuses(GARMENT)
+    assert set(result) == {"garment_outline", "no_extras"}
     assert {status for status, _ in result.values()} == {"pass"}
 
 
-def test_erased_garment_body_fails() -> None:
-    # 12944791：舊去背只留下領口，衣身被刪
-    cutout = _rect(80, 160, 60, 240)
-    status, advice = _statuses(cutout, GARMENT, cutout)["garment_intact"]
+def test_uncertain_outline_fails() -> None:
+    # 27631694／37073368／12944791：低光或像布料的背景，模型 alpha 大量落在中間值
+    alpha = _alpha(GARMENT)
+    alpha[80:140, 60:240] = 128  # 約 21% 的衣服面積拿不定
+    status, advice = _statuses(GARMENT, alpha=alpha)["garment_outline"]
     assert status == "fail"
-    assert "erase" in advice
+    assert "plain surface" in advice
 
 
-def test_hanger_left_in_cutout_fails_with_hanger_advice() -> None:
-    # 14459666／8788679：細長衣架被一起切出
-    garment = _rect(150, 360, 60, 240)
-    # 橫桿＋掛鉤＋兩側斜臂，寬 4px
-    hanger = _rect(100, 104, 0, 300) | _rect(60, 150, 148, 152) | _rect(104, 150, 20, 24) | _rect(104, 150, 276, 280)
-    cutout = garment | hanger
-    status, advice = _statuses(cutout, garment, cutout)["no_extras"]
+def test_soft_edges_alone_do_not_fail_outline() -> None:
+    # 正常照片的柔邊只有一兩個像素寬，不能被當成拿不定
+    alpha = _alpha(GARMENT)
+    edge = GARMENT & ~_rect(82, 358, 62, 238)
+    alpha[edge] = 128
+    assert _statuses(GARMENT, alpha=alpha)["garment_outline"][0] == "pass"
+
+
+def test_hanger_crossing_garment_fails_with_hanger_advice() -> None:
+    # 14459666：細衣架從兩條肩帶之間橫過，落在衣服輪廓範圍內，試穿會變成多出來的線條
+    garment = _rect(200, 360, 60, 240) | _rect(120, 200, 60, 90) | _rect(120, 200, 210, 240)
+    rod = _rect(150, 155, 20, 280)
+    mask = garment | rod
+    status, advice = _statuses(mask)["no_extras"]
     assert status == "fail"
     assert "hanger" in advice.lower()
 
 
-def test_hanger_crossing_garment_fails_even_when_removed() -> None:
-    # 衣服模型把衣架挖掉了，但衣架橫過衣服內部，試穿會變成肩帶或缺口
-    rod = _rect(150, 160, 60, 240)
-    garment = GARMENT & ~rod
-    status, advice = _statuses(garment, garment, GARMENT | rod)["no_extras"]
-    assert status == "fail"
-    assert "crosses" in advice
+def test_hanger_hook_above_garment_is_ignored() -> None:
+    # 掛鉤在衣服頂端中央、凸包外面：本來就會出現，不算衣架橫過
+    hook = _rect(60, 80, 148, 152)
+    assert _statuses(GARMENT | hook)["no_extras"][0] == "pass"
 
 
-def test_prop_blob_in_cutout_fails_with_prop_advice() -> None:
-    # 34156905：棉花球被一起切出
+def test_separate_prop_fails_with_prop_advice() -> None:
+    # 34156905：棉花球在衣服旁邊，沒被算成衣服但留在畫面裡
     prop = _rect(10, 70, 250, 300)
-    cutout = GARMENT | prop
-    status, advice = _statuses(cutout, GARMENT, cutout)["no_extras"]
+    status, advice = _statuses(GARMENT | prop, kept=GARMENT)["no_extras"]
     assert status == "fail"
     assert "props" in advice
 
 
-def test_object_touching_garment_warns() -> None:
-    stem = _rect(200, 210, 240, 270)
-    status, _ = _statuses(GARMENT, GARMENT, GARMENT | stem)["no_extras"]
-    assert status == "warn"
+def test_small_specks_are_not_props() -> None:
+    speck = _rect(10, 14, 280, 284)
+    assert _statuses(GARMENT | speck, kept=GARMENT)["no_extras"][0] == "pass"
 
 
-def test_hanger_hook_above_garment_is_ignored() -> None:
-    hook = _rect(60, 80, 140, 160)
-    status, _ = _statuses(GARMENT, GARMENT, GARMENT | hook)["no_extras"]
-    assert status == "pass"
-
-
-def test_fabric_like_background_fails_outline() -> None:
-    # 27631694／37073368：窗簾或床單被衣服模型當成衣服，但不是畫面主體
-    curtain = _rect(0, 400, 0, 120)
-    status, advice = _statuses(GARMENT | curtain, GARMENT | curtain, GARMENT)["garment_outline"]
-    assert status == "fail"
-    assert "bunched" in advice
-
-
-def test_unrecognized_garment_fails() -> None:
-    tiny = _rect(0, 5, 0, 5)
-    result = _statuses(GARMENT, tiny, GARMENT)
-    assert result["garment_recognized"][0] == "fail"
-    # 其他量測建立在雜訊上，不給可能誤導的衣架／輪廓建議
-    assert set(result) == {"garment_recognized"}
+def test_threshold_alpha_has_no_outline_check() -> None:
+    # 純色門檻法的 alpha 不是機率，不能拿來判斷輪廓信心
+    assert set(_statuses(GARMENT, from_model=False)) == {"no_extras"}
 
 
 class FakeSegmenter:
-    """回傳固定遮罩；遮罩以 0–1 比例座標描述，套到任何輸入尺寸。"""
+    """回傳固定 alpha；外框以 0–1 比例座標描述，套到任何輸入尺寸。"""
 
     def __init__(
-        self,
-        cutout: tuple[float, float, float, float],
-        garment: list[tuple[float, float, float, float]],
-        salient: tuple[float, float, float, float],
-        classes: tuple[int, ...] | None = None,
+        self, box: tuple[float, float, float, float], unsure_box: tuple[float, float, float, float] | None = None
     ) -> None:
-        self.boxes = (cutout, garment, salient)
-        self.classes = classes
+        self.box = box
+        self.unsure_box = unsure_box
 
     @staticmethod
-    def _mask(size: tuple[int, int], *boxes: tuple[float, float, float, float]) -> np.ndarray:
+    def _slice(size: tuple[int, int], box: tuple[float, float, float, float]) -> tuple[slice, slice]:
         w, h = size
-        mask = np.zeros((h, w), bool)
-        for x0, y0, x1, y1 in boxes:
-            mask[round(y0 * h) : round(y1 * h), round(x0 * w) : round(x1 * w)] = True
-        return mask
+        x0, y0, x1, y1 = box
+        return slice(round(y0 * h), round(y1 * h)), slice(round(x0 * w), round(x1 * w))
 
     def segment(self, img: Image.Image) -> Segmentation:
-        cutout, garment, salient = self.boxes
-        g_masks = [self._mask(img.size, box) for box in garment]
-        return Segmentation(
-            cutout=self._mask(img.size, cutout).astype(np.uint8) * 255,
-            salient=self._mask(img.size, salient),
-            garment=np.any(g_masks, axis=0),
-            class_areas=self.classes if self.classes is not None else tuple(int(m.sum()) for m in g_masks),
-        )
+        alpha = np.zeros((img.size[1], img.size[0]), np.uint8)
+        alpha[self._slice(img.size, self.box)] = 255
+        if self.unsure_box is not None:
+            alpha[self._slice(img.size, self.unsure_box)] = 128
+        return Segmentation(cutout=alpha, from_model=True)
 
 
 def _check(report: QualityReport, check_id: str) -> str:
     return next(c.status for c in report.checks if c.id == check_id)
 
 
-def test_erased_body_can_no_longer_score_100() -> None:
-    # A/B 12944791 的回歸：照片本身清楚、單件、佔比足夠，但切出來只剩衣服上半部
+def test_uncertain_outline_can_no_longer_score_100() -> None:
+    # A/B 12944791 的回歸：照片清楚、單件、佔比足夠，但模型分不清衣服邊界
     photo = make_garment_photo()
-    segmenter = FakeSegmenter(
-        cutout=(0.2, 0.2, 0.8, 0.45), garment=[(0.2, 0.2, 0.8, 0.8)], salient=(0.2, 0.2, 0.8, 0.45)
-    )
-    report = clean_garment(photo, segmenter).report
-    assert _check(report, "garment_intact") == "fail"
+    report = clean_garment(photo, FakeSegmenter((0.2, 0.2, 0.8, 0.8), unsure_box=(0.2, 0.2, 0.8, 0.4))).report
+    assert _check(report, "garment_outline") == "fail"
     assert not report.ok_to_submit
     assert report.score <= 40
 
 
-def test_two_garment_classes_count_as_two_garments() -> None:
-    photo = make_garment_photo()
-    segmenter = FakeSegmenter(
-        cutout=(0.2, 0.1, 0.8, 0.9),
-        garment=[(0.2, 0.1, 0.8, 0.5), (0.2, 0.5, 0.8, 0.9)],
-        salient=(0.2, 0.1, 0.8, 0.9),
-    )
-    report = clean_garment(photo, segmenter).report
-    single = next(c for c in report.checks if c.id == "single_garment")
-    assert (single.status, single.value) == ("fail", 2)
+def test_confident_outline_scores_full_marks() -> None:
+    report = clean_garment(make_garment_photo(), FakeSegmenter((0.2, 0.2, 0.8, 0.8))).report
+    assert _check(report, "garment_outline") == "pass"
+    assert _check(report, "no_extras") == "pass"
 
 
 def test_threshold_engine_skips_model_checks(garment_photo: bytes) -> None:
-    from app.imaging import ThresholdRemover
-
     ids = {c.id for c in clean_garment(garment_photo, ThresholdRemover()).report.checks}
-    assert "garment_intact" not in ids
+    assert "garment_outline" not in ids
+    assert "no_extras" in ids
+
+
+def test_outline_threshold_is_between_observed_pass_and_fail() -> None:
+    # 文件化的邊界：15 張中通過最高 0.087、失敗最低 0.100；改門檻時這個測試提醒要重看文件
+    assert 0.087 < OUTLINE_UNSURE_FAIL < 0.100
 
 
 @pytest.mark.parametrize("box", [(0.3, 0.1, 0.7, 0.9), (0.05, 0.4, 0.95, 0.6)])
 def test_catalog_photo_is_fixed_size_centered_with_white_margin(box: tuple[float, float, float, float]) -> None:
     # 整張深色雜訊圖：切出的矩形邊界就是衣服邊界
     photo = make_plain_photo(size=(1200, 1600))
-    segmenter = FakeSegmenter(cutout=box, garment=[box], salient=box)
-    result = clean_garment(photo, segmenter)
+    result = clean_garment(photo, FakeSegmenter(box))
     assert result.jpeg is not None
     img = Image.open(io.BytesIO(result.jpeg)).convert("L")
     assert img.size == CATALOG_SIZE
